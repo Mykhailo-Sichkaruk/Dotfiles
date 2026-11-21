@@ -5,7 +5,7 @@
 }:
 
 let
-  # Match cpd-semantic/src/embed/models.rs in jscpd 5.4.1.
+  # Match cpd-semantic/src/embed/models.rs in the pinned jscpd release.
   modelId = "nomic-ai/CodeRankEmbed";
   revision = "3c4b60807d71f79b43f3c4363786d9493691f8b1";
   files = [

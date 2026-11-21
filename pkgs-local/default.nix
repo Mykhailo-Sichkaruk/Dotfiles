@@ -6,11 +6,10 @@
   pkgs,
   pkgs-unstable,
   system,
+  archiMcpPort,
+  jscpdClient,
 }:
 
-let
-  archiMcpPort = 8766;
-in
 rec {
   codex = pkgs-unstable.callPackage ./codex/package.nix { };
 
@@ -23,16 +22,16 @@ rec {
   };
 
   comfyui = pkgs.callPackage ./comfyui/package.nix {
-    comfyuiPackage = comfyui-nix.packages.${system}.cuda;
+    comfyuiPackage = pkgs.callPackage ./comfyui/upstream.nix {
+      inherit comfyui-nix system;
+    };
   };
 
   archi = pkgs.callPackage ./archi/package.nix {
     inherit archiMcpPort;
   };
 
-  archiMcpPlugin = pkgs.callPackage ./archi-mcp-plugin/package.nix {
-    port = archiMcpPort;
-  };
+  archiMcpPlugin = pkgs.callPackage ./archi-mcp-plugin/package.nix { };
 
   jarchi = pkgs.callPackage ./jarchi/package.nix {
     inherit archi;
@@ -49,6 +48,7 @@ rec {
   nvim = import ./nvim/package.nix {
     inherit
       jscpd
+      jscpdClient
       nixvim
       nvim-mcp
       pkgs
@@ -59,9 +59,10 @@ rec {
 
   mkPearDesktop = pkgs.callPackage ./pear-desktop/package.nix { };
 
+  dbeaver = pkgs.callPackage ./dbeaver/package.nix { };
+  vimiv = pkgs.callPackage ./vimiv/package.nix { };
+
   playwrightBrowsers1217 = pkgs.callPackage ./playwright-browsers-1217/package.nix { };
 
   ripgrepZnver3 = pkgs.callPackage ./ripgrep-znver3/package.nix { };
-
-
 }

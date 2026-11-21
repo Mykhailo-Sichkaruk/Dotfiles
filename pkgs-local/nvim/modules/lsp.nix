@@ -2,6 +2,7 @@
   lib,
   pkgs-unstable,
   jscpd,
+  jscpdClient,
   ...
 }:
 {
@@ -15,9 +16,9 @@
         "--lsp-analyses"
         "clones,semantic"
         "--semantic-url"
-        "http://127.0.0.1:8080/v1"
+        jscpdClient.url
         "--semantic-model"
-        "nomic-ai/CodeRankEmbed"
+        jscpdClient.model
       ];
       root_markers = [
         ".jscpd.json"

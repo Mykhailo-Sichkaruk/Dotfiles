@@ -20,6 +20,6 @@ runCommand "jscpd-tei-coderankembed-${builtins.substring 0 7 semanticModel.revis
   ''
     mkdir -p "$out"
     cp --reflink=auto -L ${semanticModel}/{config.json,tokenizer.json,model.safetensors} "$out/"
-    # Match jscpd 5.4.1's local provider: at most 1024 tokens, including CLS/SEP.
+    # Match jscpd's local provider: at most 1024 tokens, including CLS/SEP.
     echo '{"max_seq_length":1024}' > "$out/sentence_bert_config.json"
   ''

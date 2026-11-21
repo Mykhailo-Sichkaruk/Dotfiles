@@ -8,37 +8,10 @@
 
 let
   semanticModel = callPackage ./model.nix { };
-  # Upstream's Cargo filter omits these include_str! inputs from the source.
-  src = lib.cleanSourceWith {
-    src = jscpdPackage.src.origSrc;
-    name = "source";
-    filter =
-      path: type:
-      jscpdPackage.src.filter path type
-      || lib.elem (toString path) (
-        map (relative: (toString jscpdPackage.src.origSrc) + "/${relative}") [
-          "crates/basta/frameworks.yaml"
-          "crates/cpd/README.md"
-          "crates/cpd/src/compare/page.html"
-          "crates/cpd-semantic/src/embed/testdata/coderankembed-config.json"
-        ]
-      );
-  };
-  # Dependencies call paste::paste!, so this local forwarding crate must retain
-  # its implementation when Crane replaces workspace code with dummy sources.
-  pasteShim = builtins.path {
-    path = "${jscpdPackage.src}/patches/paste/src/lib.rs";
-    name = "jscpd-paste-shim.rs";
-  };
-  cargoArtifacts = jscpdPackage.cargoArtifacts.overrideAttrs (oldDeps: {
-    postPatch = (oldDeps.postPatch or "") + ''
-      cp ${pasteShim} patches/paste/src/lib.rs
-    '';
-  });
+
 in
 # Keep upstream's Crane build, vendored dependencies and Fenix toolchain intact.
 jscpdPackage.overrideAttrs (oldAttrs: {
-  inherit src cargoArtifacts;
   nativeBuildInputs = (oldAttrs.nativeBuildInputs or [ ]) ++ [ makeWrapper ];
 
   postInstall = (oldAttrs.postInstall or "") + ''

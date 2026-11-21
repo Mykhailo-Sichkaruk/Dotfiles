@@ -1,36 +1,15 @@
 {
+  config,
+  osConfig,
   pkgs,
   pkgs-unstable,
   localPackages,
   ...
 }:
-
-let
-  dbeaverWithMetalLaf = pkgs.dbeaver-bin.overrideAttrs (oldAttrs: {
-    postInstall = (oldAttrs.postInstall or "") + ''
-      dbeaverIni="$out/opt/dbeaver/dbeaver.ini"
-      grep -qx -- '-vmargs' "$dbeaverIni"
-      sed -i '/^-vmargs$/a-Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel' "$dbeaverIni"
-      grep -qx -- '-Dswing.defaultlaf=javax.swing.plaf.metal.MetalLookAndFeel' "$dbeaverIni"
-    '';
-  });
-
-  vimivWithModernFormats = pkgs.vimiv-qt.overrideAttrs (oldAttrs: {
-    # Provide Qt's WebP (and other extended image-format) plugins to Vimiv's wrapper.
-    buildInputs = (oldAttrs.buildInputs or [ ]) ++ [ pkgs.qt5.qtimageformats ];
-
-    # Backport https://github.com/karlch/vimiv-qt/commit/b0507ff9688b621c916ae3886ba5d5974530f5d5
-    postPatch = (oldAttrs.postPatch or "") + ''
-      substituteInPlace vimiv/utils/imageheader.py \
-        --replace-fail \
-          'return h[:2] == b"\x3C\x3F" and (h[2:5] in [b"\x78\x6D\x6C", b"\x73\x76\x67"])' \
-          'return h[:4] == b"\x3C\x73\x76\x67" or (h[:2] == b"\x3C\x3F" and h[2:5] in [b"\x78\x6D\x6C", b"\x73\x76\x67"])'
-    '';
-  });
-in
 {
   imports = [
     ./home-portable.nix
+    ./programs/home/mcp.nix
     ./programs/home/claude.nix
     ./programs/home/gui.nix
     ./programs/home/gtk.nix
@@ -59,8 +38,8 @@ in
   };
 
   home = {
-    username = "ms";
-    homeDirectory = "/home/ms";
+    username = osConfig.users.users.ms.name;
+    homeDirectory = osConfig.users.users.ms.home;
     packages = [
       localPackages.jscpd
       pkgs-unstable.pipx
@@ -76,7 +55,7 @@ in
       pulsemixer
       pipewire
       # drawio
-      vimivWithModernFormats
+      localPackages.vimiv
       pkgs.nur.repos."vieb-nix".vieb
       # peekWithoutFfmpegPipeDeadlock
       discord
@@ -84,11 +63,10 @@ in
       teams-for-linux
       whatsapp-electron
       # slack
-      dbeaverWithMetalLaf
+      localPackages.dbeaver
       libnotify
       keepassxc
       openvpn3
-      comma
       i3lock
       sxhkd
       smem
@@ -99,7 +77,7 @@ in
   };
 
   xresources.properties = {
-    "Xft.dpi" = 112;
+    "Xft.dpi" = osConfig.my.desktop.dpi;
     "Xft.antialias" = 1;
     "Xft.autohint" = 0;
     "Xft.hinting" = 1;
@@ -118,21 +96,20 @@ in
     codex = {
       enable = true;
       package = localPackages.codex;
-      enableMcpIntegration = true;
     };
     yarn.enable = true;
     anki = {
       enable = false;
       addons = [
         (pkgs.ankiAddons.anki-connect.withConfig {
-          config.port = 8765;
+          config.port = config.my.apps.ankiConnect.port;
         })
         pkgs.ankiAddons.review-heatmap
       ];
       theme = "dark";
       profiles."User 1".sync = {
         username = "mykhailo.sichkaruk@gmail.com";
-        keyFile = "/home/ms/.secrets/anki-sync-key";
+        keyFile = "${config.home.homeDirectory}/.secrets/anki-sync-key";
         autoSync = true;
         syncMedia = true;
       };
@@ -172,7 +149,7 @@ in
   services.syncthing = {
     enable = true;
     guiAddress = "127.0.0.1:8384";
-    settings.folders."/home/ms/Sync".id = "laptop_phone";
+    settings.folders."${config.home.homeDirectory}/Sync".id = "laptop_phone";
   };
 
   # systemd.user.services.languagetool = {

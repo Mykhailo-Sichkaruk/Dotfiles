@@ -11,14 +11,46 @@ let
   docker = "${config.virtualisation.docker.rootless.package}/bin/docker";
   image = "ghcr.io/huggingface/text-embeddings-inference@sha256:bee0bdb887096229add91b6fdfcf95258c12eb9180e90dc86f3b4b25b86fc613";
   containerName = "jscpd-tei";
+  baseUrl = "http://${cfg.listenAddress}:${toString cfg.port}";
 in
 {
-  options.my.services.jscpdTei.enable = lib.mkEnableOption "GPU embeddings for jscpd using TEI";
+  options.my.services.jscpdTei = {
+    enable = lib.mkEnableOption "GPU embeddings for jscpd using TEI";
+    listenAddress = lib.mkOption {
+      type = lib.types.str;
+      default = "127.0.0.1";
+      description = "Loopback address on which Docker publishes the embeddings service.";
+    };
+    port = lib.mkOption {
+      type = lib.types.port;
+      default = 8080;
+      description = "Port shared by TEI, its health check, and all semantic clients.";
+    };
+    modelPackage = lib.mkOption {
+      type = lib.types.package;
+      default = localPackages.jscpdTeiModel;
+      defaultText = lib.literalExpression "localPackages.jscpdTeiModel";
+      description = "Self-contained model directory with a modelId passthru attribute.";
+    };
+    client = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      readOnly = true;
+      default = {
+        url = "${baseUrl}/v1";
+        model = cfg.modelPackage.modelId;
+      };
+      description = "Connection settings consumed by Neovim and the assistant MCP servers.";
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     hardware.nvidia-container-toolkit.enable = true;
 
     assertions = [
+      {
+        assertion = lib.hasPrefix "127." cfg.listenAddress;
+        message = "jscpd TEI must be published on an IPv4 loopback address.";
+      }
       {
         assertion = config.virtualisation.docker.rootless.enable;
         message = "jscpd TEI requires rootless Docker so its image is stored on the user's home filesystem.";
@@ -68,8 +100,8 @@ in
         exec ${docker} run --rm \
           --name ${containerName} \
           --device nvidia.com/gpu=all \
-          --publish 127.0.0.1:8080:8080 \
-          --volume ${localPackages.jscpdTeiModel}:/model:ro \
+          --publish ${cfg.listenAddress}:${toString cfg.port}:${toString cfg.port} \
+          --volume ${cfg.modelPackage}:/model:ro \
           --env HF_HUB_OFFLINE=1 \
           --env TRANSFORMERS_OFFLINE=1 \
           --env NVIDIA_VISIBLE_DEVICES=void \
@@ -79,8 +111,8 @@ in
           --log-driver local --log-opt max-size=10m --log-opt max-file=3 \
           ${lib.escapeShellArg image} \
           --model-id /model \
-          --served-model-name ${lib.escapeShellArg localPackages.jscpdTeiModel.modelId} \
-          --hostname 0.0.0.0 --port 8080 \
+          --served-model-name ${lib.escapeShellArg cfg.modelPackage.modelId} \
+          --hostname 0.0.0.0 --port ${toString cfg.port} \
           --pooling cls --dtype float16 --auto-truncate true \
           --max-batch-tokens 2048 --max-batch-requests 8 \
           --max-client-batch-size 32 --max-concurrent-requests 128 \
@@ -92,12 +124,12 @@ in
       # Wait for model loading and a successful inference health check.
       postStart = ''
         for attempt in $(${pkgs.coreutils}/bin/seq 1 120); do
-          if ${lib.getExe pkgs.curl} --fail --silent --max-time 5 http://127.0.0.1:8080/health > /dev/null; then
+          if ${lib.getExe pkgs.curl} --fail --silent --max-time 5 ${lib.escapeShellArg "${baseUrl}/health"} > /dev/null; then
             exit 0
           fi
           sleep 1
         done
-        echo "TEI did not become healthy on 127.0.0.1:8080" >&2
+        echo ${lib.escapeShellArg "TEI did not become healthy on ${baseUrl}"} >&2
         exit 1
       '';
     };

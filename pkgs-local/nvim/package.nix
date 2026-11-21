@@ -4,6 +4,7 @@
   nixvim,
   nvim-mcp,
   jscpd,
+  jscpdClient,
   system,
 }:
 
@@ -18,7 +19,12 @@ let
   nixvimPackage = nixvim.legacyPackages.${system}.makeNixvimWithModule {
     inherit pkgs;
     extraSpecialArgs = {
-      inherit jscpd nvimMcpPlugin pkgs-unstable;
+      inherit
+        jscpd
+        jscpdClient
+        nvimMcpPlugin
+        pkgs-unstable
+        ;
     };
     module = import ./module.nix;
   };
@@ -32,5 +38,6 @@ pkgs.symlinkJoin {
   postBuild = ''
     ln -s nvim "$out/bin/vimdiff"
   '';
+  passthru.nixvim = nixvimPackage;
   meta.mainProgram = "nvim";
 }

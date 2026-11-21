@@ -1,14 +1,17 @@
-{
+args@{
+  config,
   lib,
   pkgs,
-  playwrightBrowsers ? null,
   ...
 }:
 
 let
-  playwrightBrowsersPath = lib.optionalString (playwrightBrowsers != null) ''
-    set -gx PLAYWRIGHT_BROWSERS_PATH "${playwrightBrowsers}"
-  '';
+  osConfig = args.osConfig or null;
+  dotfilesDirectory =
+    if osConfig != null then
+      osConfig.my.dotfiles.directory
+    else
+      "${config.home.homeDirectory}/newDot/Dotfiles";
 in
 {
   programs.fish = {
@@ -37,8 +40,8 @@ in
 
     shellAbbrs = {
       nd = "nix develop";
-      nr = "sudo nixos-rebuild switch --flake /home/ms/newDot/Dotfiles#MS_NixLaptop";
-      nu = "sudo nix flake update";
+      nr = "sudo nixos-rebuild switch --flake ${lib.escapeShellArg "${dotfilesDirectory}#MS_NixLaptop"}";
+      nu = "nix flake update";
       "gco-" = "git checkout -";
       gpf = "git push --force-with-lease --force-if-includes";
       yci = "yarn install --frozen-lockfile --force";
@@ -58,7 +61,6 @@ in
     };
 
     interactiveShellInit = ''
-      ${playwrightBrowsersPath}
       set fish_cursor_insert line
       set fish_greeting
 

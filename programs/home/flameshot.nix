@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 
 {
   services.flameshot = {
@@ -8,7 +8,7 @@
       drawColor = "#ff0000";
       drawThickness = 6;
       saveLastRegion = true;
-      savePath = "/home/ms/recording";
+      savePath = "${config.home.homeDirectory}/recording";
     };
   };
 

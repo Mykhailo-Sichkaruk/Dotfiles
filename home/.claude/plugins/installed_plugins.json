@@ -74,11 +74,11 @@
     "security-guidance@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/security-guidance/2.0.20",
-        "version": "2.0.20",
+        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/security-guidance/2.0.21",
+        "version": "2.0.21",
         "installedAt": "2026-05-11T08:02:52.889Z",
-        "lastUpdated": "2026-11-13T13:19:35.792Z",
-        "gitCommitSha": "f75f5b25ae94f4332be4ff5f18435741d2589bdb"
+        "lastUpdated": "2026-11-21T13:06:23.146Z",
+        "gitCommitSha": "73c8cf3ea7e296057b467990f2f5d61b4c922260"
       }
     ],
     "agent-skills@addy-agent-skills": [

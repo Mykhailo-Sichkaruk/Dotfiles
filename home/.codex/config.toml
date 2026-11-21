@@ -1,3 +1,5 @@
+# Nix merges its MCP settings during Home Manager activation.
+# Keep personal settings and other MCP servers writable here.
 model = "gpt-6.1-sol"
 model_reasoning_effort = "xhigh"
 personality = "pragmatic"
@@ -46,40 +48,6 @@ command = "npx"
 args = ["-y", "@drawio/mcp"]
 enabled = false
 
-[mcp_servers.anki-mcp]
-command = "npx"
-args = ["-y", "@ankimcp/anki-mcp-server", "--stdio"]
-enabled = true
-startup_timeout_sec = 80.0
-
-[mcp_servers.anki-mcp.env]
-ANKI_CONNECT_URL = "http://localhost:8765"
-
-[mcp_servers.anki-mcp.tools.sync]
-approval_mode = "approve"
-
-[mcp_servers.archi]
-url = "http://127.0.0.1:8766/mcp"
-enabled = false
-
-[mcp_servers.archi.tools.folders]
-approval_mode = "approve"
-
-[mcp_servers.archi.tools.list_script_engines]
-approval_mode = "approve"
-
-[mcp_servers.archi.tools.list_views]
-approval_mode = "approve"
-
-[mcp_servers.archi.tools.run_script]
-approval_mode = "approve"
-
-[mcp_servers.archi.tools.search]
-approval_mode = "approve"
-
-[mcp_servers.archi.tools.status]
-approval_mode = "approve"
-
 [mcp_servers.chrome-devtools]
 command = "/home/ms/.nix-profile/bin/npx"
 args = ["-y", "chrome-devtools-mcp@latest", "--autoConnect"]
@@ -118,11 +86,6 @@ args = ["--workspace", ".", "--lsp", "typescript-language-server", "--", "--stdi
 enabled = false
 startup_timeout_sec = 80.0
 tool_timeout_sec = 1800.0
-
-[mcp_servers.jscpd]
-command = "jscpd"
-args = ["--mcp", "--semantic", "--semantic-url", "http://127.0.0.1:8080/v1", "--semantic-model", "nomic-ai/CodeRankEmbed", "."]
-startup_timeout_sec = 120.0
 
 [mcp_servers.nixos]
 command = "nix"

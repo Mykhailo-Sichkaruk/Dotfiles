@@ -7,6 +7,7 @@
 
 let
   cfg = config.my.apps;
+  comfyuiDirectory = "${config.home.homeDirectory}/AI/comfyui";
 in
 {
   options.my.apps = {
@@ -30,8 +31,8 @@ in
       home.packages = [ localPackages.comfyui ];
 
       home.sessionVariables = {
-        COMFYUI_DATA_DIR = "/home/ms/AI/comfyui";
-        COMFYUI_PATH = "/home/ms/AI/comfyui";
+        COMFYUI_DATA_DIR = comfyuiDirectory;
+        COMFYUI_PATH = comfyuiDirectory;
         COMFYUI_URL = "http://127.0.0.1:8188";
       };
 

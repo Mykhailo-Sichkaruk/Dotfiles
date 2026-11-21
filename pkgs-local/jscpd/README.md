@@ -1,23 +1,22 @@
 # jscpd
 
-This package compiles **jscpd 5.4.1** from source using the upstream flake's
+This package compiles **jscpd 5.4.3** from source using the upstream flake's
 **Crane** build. The `jscpd-src` input pins the release and its Crane/Fenix
 dependencies in `flake.lock`, follows this repository's unstable Nixpkgs input,
-and uses upstream's exact Rust **1.97.1** toolchain. Crane builds dependencies
+and shares this flake's Fenix input with nvim-mcp while using upstream's exact
+Rust **1.97.1** toolchain. Crane builds dependencies
 separately and reuses their compiled artifacts for the application and checks.
 
 The local override adds the model launcher and install checks to upstream's
-Cargo build. It also preserves the local `paste` macro forwarding shim in
-Crane's dummy dependency source, since third-party crates need that macro while
-their dependencies are compiled, and retains the YAML, Markdown, HTML and JSON
-assets that Rust embeds with `include_str!`. Application and unit checks share
-those fixed dependency artifacts. It supports x86_64-linux and aarch64-linux,
-and includes the CLI (`jscpd` and `cpd`), LSP (`--lsp`), MCP (`--mcp`), and the
-default **CodeRankEmbed** model for semantic matching on the CPU.
+Cargo build. Upstream 5.4.3 already retains embedded non-Cargo assets and the
+local `paste` forwarding crate during dependency builds, so no source-filter
+or dummy-source repairs are applied here. It supports x86_64-linux and
+aarch64-linux and includes the CLI (`jscpd` and `cpd`), LSP (`--lsp`), MCP
+(`--mcp`), and the default **CodeRankEmbed** model for CPU semantic matching.
 
 Nix fetches the model configuration, tokenizer and weights (about 548 MB) from
 Hugging Face at revision `3c4b60807d71f79b43f3c4363786d9493691f8b1`, using the
-SHA-256 checksums pinned by jscpd 5.4.1. The model is part of the package closure
+SHA-256 checksums pinned in `model.nix`. The model is part of the package closure
 and can also be built separately with `nix build .#jscpd-model`.
 
 The launcher links that immutable model into jscpd's cache on first use. It
@@ -60,10 +59,12 @@ enabled in a project's `.jscpd.json`, for example:
 Codex and Claude start jscpd's semantic MCP server with the TEI URL and
 `nomic-ai/CodeRankEmbed` model, scanning the working directory inherited from the
 assistant. Launch the assistant from the project you want to scan.
-Codex's entry lives in `home/.codex/config.toml`. Claude's entry lives in
-`home/.claude/mcp.json`; `programs/home/claude.nix` also loads it through Home
-Manager's Claude plugin with an absolute Nix store executable path, so normal
-`claude` sessions receive it automatically after rebuilding.
+The shared declaration lives in `programs/home/mcp.nix` under
+`programs.mcp.servers.jscpd`. Home Manager's native integrations use it for both
+assistants. Codex's generated fields are merged into its writable configuration
+at activation; other servers, credentials, and personal preferences are retained.
+The TEI service's derived `client` settings also feed the NixVim package, so its
+endpoint and model are defined once.
 
 Apply the configuration with your normal NixOS rebuild, then restart Neovim,
 Claude and Codex. Ordinary CLI scans enable semantic matching with `--semantic`.
@@ -72,7 +73,9 @@ in `.jscpd.json`.
 
 ## GPU embeddings with TEI
 
-Enable GPU embeddings with `my.services.jscpdTei.enable = true;` in `nixos.nix`.
+Enable GPU embeddings with `my.services.jscpdTei.enable = true;` in
+`hosts/MS_NixLaptop/default.nix`. Configure its port with
+`my.services.jscpdTei.port`; clients and health checks follow that setting.
 Its module at
 `programs/system/jscpd-tei.nix` starts the `jscpd-tei.service` **user service**
 through the existing rootless Docker daemon and enables NVIDIA Container
@@ -163,6 +166,6 @@ sudo systemctl daemon-reload
 - [Editor configuration](https://jscpd.dev/guides/editors)
 - [MCP configuration and tools](https://jscpd.dev/guides/agents)
 - [Semantic matching and model calibration](https://jscpd.dev/guides/semantic-clones)
-- [Upstream Crane build](https://github.com/kucherenko/jscpd/blob/v5.4.1/flake.nix)
+- [Upstream Crane build](https://github.com/kucherenko/jscpd/blob/v5.4.3/flake.nix)
 - [TEI models, GPUs and image variants](https://huggingface.co/docs/text-embeddings-inference/supported_models)
 - [TEI CLI options](https://huggingface.co/docs/text-embeddings-inference/cli_arguments)
