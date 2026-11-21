@@ -48,7 +48,6 @@
       prettier
       prettierd
       ripgrep
-      ruff
       stylua
     ]
     ++ [

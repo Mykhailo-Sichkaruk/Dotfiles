@@ -3,6 +3,7 @@
   pkgs-unstable,
   nixvim,
   nvim-mcp,
+  jscpd,
   system,
 }:
 
@@ -17,7 +18,7 @@ let
   nixvimPackage = nixvim.legacyPackages.${system}.makeNixvimWithModule {
     inherit pkgs;
     extraSpecialArgs = {
-      inherit nvimMcpPlugin pkgs-unstable;
+      inherit jscpd nvimMcpPlugin pkgs-unstable;
     };
     module = import ./module.nix;
   };

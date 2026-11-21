@@ -1,8 +1,8 @@
 { pkgs }:
 with pkgs;
 [
-  render-cli
-  rsync
+  # render-cli
+  # rsync
   stow
   ncdu
   eza
@@ -25,7 +25,6 @@ with pkgs;
   grc
   vifm
   xclip
-  syncthing
   nix-du
   ffmpeg
   unzip

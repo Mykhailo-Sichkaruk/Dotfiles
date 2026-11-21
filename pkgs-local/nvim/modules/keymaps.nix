@@ -127,6 +127,58 @@
     }
     {
       mode = "n";
+      key = "<leader>dp";
+      action.__raw = ''
+        function()
+          local cwd = vim.fs.root(0, ".git") or vim.fn.getcwd()
+          local head = vim.system({ "git", "rev-parse", "--verify", "HEAD" }, {
+            cwd = cwd,
+            text = true,
+          }):wait()
+
+          if head.code ~= 0 then
+            vim.notify("Cannot review PR: not in a repository with commits", vim.log.levels.WARN)
+            return
+          end
+          head = vim.trim(head.stdout)
+
+          vim.system({ "gh", "pr", "view", "--json", "baseRefName,baseRefOid" }, {
+            cwd = cwd,
+            text = true,
+            timeout = 15000,
+          }, vim.schedule_wrap(function(result)
+            if result.code ~= 0 then
+              vim.notify("Cannot find the current PR: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
+              return
+            end
+
+            local ok, pr = pcall(vim.json.decode, result.stdout)
+            if not ok or type(pr) ~= "table" or not pr.baseRefName or not pr.baseRefOid then
+              vim.notify("GitHub returned no PR base branch", vim.log.levels.ERROR)
+              return
+            end
+
+            local base = vim.system({ "git", "merge-base", pr.baseRefOid, head }, {
+              cwd = cwd,
+              text = true,
+            }):wait()
+            if base.code ~= 0 then
+              vim.notify("Cannot find merge base with " .. pr.baseRefName .. ". Fetch that branch's history and retry.", vim.log.levels.WARN)
+              return
+            end
+
+            vim.cmd({
+              cmd = "DiffviewOpen",
+              args = { vim.trim(base.stdout) .. ".." .. head, '-C="' .. cwd .. '"' },
+            })
+            vim.notify("Reviewing PR against " .. pr.baseRefName, vim.log.levels.INFO)
+          end))
+        end
+      '';
+      options.desc = "Review PR against its target branch";
+    }
+    {
+      mode = "n";
       key = "<leader>gq";
       action = "<cmd>DiffviewClose<CR>";
       options.desc = "Close diff view";

@@ -45,8 +45,9 @@
       "Bash(DATABASE_URL=\"postgresql://postgres:postgres@localhost:5434/clinic_control\" npx drizzle-kit migrate)",
       "Bash(PGPASSWORD=postgres psql -h 127.0.0.1 -p 5434 -U postgres -d clinic_control -c \"SELECT table_name FROM information_schema.tables WHERE table_schema='public' ORDER BY table_name\" 2>&1)"
     ],
-    "defaultMode": "plan"
+    "defaultMode": "auto"
   },
+  "model": "opus",
   "statusLine": {
     "type": "command",
     "command": "~/.local/bin/starship-claude",

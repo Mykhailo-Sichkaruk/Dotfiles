@@ -58,8 +58,8 @@
       proc_mem_bytes = true;
       proc_per_core = true;
       proc_reversed = false;
-      proc_sorting = "user";
-      proc_tree = true;
+      proc_sorting = "memory";
+      proc_tree = false;
       rounded_corners = true;
       rsmi_measure_pcie_speeds = true;
       selected_battery = "Auto";

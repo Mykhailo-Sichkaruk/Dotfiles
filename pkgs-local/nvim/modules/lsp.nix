@@ -1,5 +1,32 @@
-{ lib, pkgs-unstable, ... }:
 {
+  lib,
+  pkgs-unstable,
+  jscpd,
+  ...
+}:
+{
+  lsp.servers.jscpd = {
+    enable = true;
+    package = jscpd;
+    config = {
+      cmd = [
+        "${jscpd}/bin/jscpd"
+        "--lsp"
+        "--lsp-analyses"
+        "clones,semantic"
+        "--semantic-url"
+        "http://127.0.0.1:8080/v1"
+        "--semantic-model"
+        "nomic-ai/CodeRankEmbed"
+      ];
+      root_markers = [
+        ".jscpd.json"
+        ".git"
+      ];
+      workspace_required = true;
+    };
+  };
+
   plugins.lsp = {
     enable = true;
     inlayHints = true;
@@ -31,16 +58,24 @@
     '';
 
     servers = {
+      # Project-local .nvim.lua files enable these using tools from the dev shell.
       rust_analyzer = {
         enable = true;
-        installCargo = true;
-        installRustc = true;
-        packageFallback = true;
+        package = null;
+        cmd = [ "rust-analyzer" ];
+        installCargo = false;
+        installRustc = false;
+        autostart = false;
       };
 
       jsonls = {
         enable = true;
-        packageFallback = true;
+        package = null;
+        cmd = [
+          "vscode-json-language-server"
+          "--stdio"
+        ];
+        autostart = false;
       };
 
       eslint = {
@@ -51,12 +86,21 @@
 
       graphql = {
         enable = true;
-        packageFallback = true;
+        package = null;
+        cmd = [
+          "graphql-lsp"
+          "server"
+          "-m"
+          "stream"
+        ];
+        autostart = false;
       };
 
       lua_ls = {
         enable = true;
-        packageFallback = true;
+        package = null;
+        cmd = [ "lua-language-server" ];
+        autostart = false;
         settings.Lua = {
           completion.callSnippet = "Replace";
           diagnostics.globals = [ "vim" ];
@@ -72,7 +116,12 @@
 
       ruff = {
         enable = true;
-        packageFallback = true;
+        package = null;
+        cmd = [
+          "ruff"
+          "server"
+        ];
+        autostart = false;
         filetypes = [ "python" ];
         rootMarkers = [
           "pyproject.toml"

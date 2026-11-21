@@ -10,11 +10,26 @@ let
 in
 {
   imports = [
+    ./experiments/distributed-llama/nixos-module.nix
     ./hardware-configuration.nix
     ./programs/system/tlp.nix
+    ./programs/system/headphones-only.nix
+    ./programs/system/jscpd-tei.nix
+    ./programs/system/netdata.nix
   ];
 
+  my.services.jscpdTei.enable = true;
+  my.services.distributedLlamaWorker = {
+    enable = false;
+    autoStart = false;
+    listenAddress = "192.168.196.82";
+    peerAddress = "192.168.196.209";
+    zeroTierInterface = "ztuzeuqosd";
+    port = 9999;
+  };
+
   nix = {
+    package = pkgs.nixVersions.nix_2_35;
     optimise.automatic = true;
     daemonCPUSchedPolicy = "batch";
     daemonIOSchedClass = "idle";
@@ -28,13 +43,15 @@ in
         "comfyui.cachix.org-1:33mf9VzoIjzVbp0zwj+fT51HG0y31ZTK3nzYZAX0rec="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       ];
-      download-buffer-size = 6710886400;
+      auto-optimise-store = true;
+      build-dir = "/home/nix-build";
+      download-buffer-size = 1024 * 1024;
       preallocate-contents = true;
       min-free = 3 * 1024 * 1024 * 1024;
       max-free = 4 * 1024 * 1024 * 1024;
-      max-jobs = 2;
-      cores = 3;
-      max-substitution-jobs = 4;
+      max-jobs = 3;
+      cores = 6;
+      max-substitution-jobs = 3;
       trusted-users = [ "ms" ];
       experimental-features = [
         "nix-command"
@@ -53,6 +70,7 @@ in
       "kernel.hung_task_all_cpu_backtrace" = 1;
       "kernel.nmi_watchdog" = 1;
       "kernel.softlockup_all_cpu_backtrace" = 1;
+      "net.ipv4.ip_unprivileged_port_start" = 80;
     };
     extraModulePackages = [ config.boot.kernelPackages.lenovo-legion-module ];
     loader = {
@@ -85,6 +103,9 @@ in
       allowAuxiliaryImperativeNetworks = true;
       secretsFile = "/etc/wpa_supplicant-secrets.conf";
       networks = {
+        # TheSport = {
+        #   pskRaw = "WeTheSpot2011";
+        # };
         DL4i = {
           # authProtocols = [ "WPA3-Personal" ];
           pskRaw = "ext:psk_dl4i";
@@ -138,6 +159,14 @@ in
     };
     networkmanager.enable = false;
     extraHosts = "";
+    # Thesis stack (~/workspace/school/diploma/stack): its Traefik listens on a
+    # second loopback address because the work proxy holds 127.0.0.1:80.
+    hosts."127.0.0.2" = [
+      "dash.thesis"
+      "library.thesis"
+      "traefik.thesis"
+      "learn.thesis"
+    ];
     nameservers = [
       "1.1.1.1"
       "8.8.8.8"
@@ -163,14 +192,34 @@ in
     };
     firewall = {
       enable = true;
+      allowedUDPPorts = [
+        80
+        443
+        3000
+        8199
+      ];
       allowedTCPPorts = [
         80
         443
+        3000
+        8199
       ];
     };
   };
 
   time.timeZone = "Europe/Bratislava";
+  systemd.oomd = {
+    enable = true;
+    enableUserSlices = true;
+    enableSystemSlice = true;
+  };
+  systemd.slices = {
+    "-".sliceConfig.ManagedOOMSwap = "kill";
+    machine.sliceConfig = {
+      ManagedOOMMemoryPressure = "kill";
+      ManagedOOMMemoryPressureLimit = "96%";
+    };
+  };
   systemd.network.wait-online.enable = false;
   systemd.coredump.enable = false;
   systemd.services.touchpad-off-at-boot = {
@@ -402,6 +451,12 @@ in
   };
 
   security = {
+    # pki.caCertificateBlacklist = [
+    #   "emSign ECC Root CA - G3"
+    #   "emSign ECC Root CA - C3"
+    #   "emSign Root CA - G1"
+    #   "emSign Root CA - C1"
+    # ];
     polkit.enable = true;
     rtkit.enable = true;
     sudo = {
@@ -424,6 +479,7 @@ in
     isNormalUser = true;
     linger = true;
     extraGroups = [
+      "wireshark"
       "i2c"
       "dialout"
       "wheel"
@@ -445,6 +501,12 @@ in
   };
 
   programs = {
+    wireshark = {
+      package = pkgs.wireshark;
+      enable = false;
+      dumpcap.enable = true;
+      usbmon.enable = true;
+    };
     direnv.enable = true;
     steam = {
       enable = false;
@@ -465,7 +527,7 @@ in
       enableSSHSupport = true;
     };
     nh = {
-      enable = false;
+      enable = true;
       clean.enable = true;
       clean.extraArgs = "--keep-since 4d --keep 3";
       flake = "/home/ms/newDot/Dotfiles";
@@ -495,7 +557,7 @@ in
       xdotool
       lenovo-legion
       ffmpeg
-      nvtopPackages.full
+      # nvtopPackages.full
       pciutils
       brightnessctl
     ];

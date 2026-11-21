@@ -11,6 +11,10 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    jscpd-src = {
+      url = "github:kucherenko/jscpd/v5.4.1";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
     nixgl.url = "github:nix-community/nixGL";
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
@@ -35,6 +39,7 @@
     {
       comfyui-nix,
       home-manager,
+      jscpd-src,
       nix-index-database,
       nixgl,
       nixpkgs,
@@ -65,6 +70,7 @@
       localPackages = import ./pkgs-local {
         inherit
           comfyui-nix
+          jscpd-src
           nixvim
           nvim-mcp
           pkgs
@@ -81,8 +87,17 @@
       laptopHomeSpecialArgs = homeSpecialArgs;
     in
     {
+      checks.${system}.jscpd = jscpd-src.checks.${system}.jscpd-tests.overrideAttrs {
+        src = localPackages.jscpd.src;
+        cargoArtifacts = localPackages.jscpd.cargoArtifacts;
+      };
+
       packages.${system} = {
+        codex = localPackages.codex;
         comfyui = localPackages.comfyui;
+        jscpd = localPackages.jscpd;
+        jscpd-model = localPackages.jscpd.semanticModel;
+        jscpd-tei-model = localPackages.jscpdTeiModel;
         ripgrepZnver3 = localPackages.ripgrepZnver3;
       };
 
@@ -100,6 +115,7 @@
 
       nixosConfigurations.MS_NixLaptop = nixpkgs.lib.nixosSystem {
         inherit system;
+        specialArgs = { inherit localPackages; };
         modules = [
           {
             nixpkgs.overlays = [

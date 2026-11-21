@@ -1,5 +1,5 @@
-model = "gpt-6-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "xhigh"
 personality = "pragmatic"
 web_search = "cached"
 sandbox_mode = "workspace-write"
@@ -49,7 +49,7 @@ enabled = false
 [mcp_servers.anki-mcp]
 command = "npx"
 args = ["-y", "@ankimcp/anki-mcp-server", "--stdio"]
-enabled = false
+enabled = true
 startup_timeout_sec = 80.0
 
 [mcp_servers.anki-mcp.env]
@@ -118,6 +118,11 @@ args = ["--workspace", ".", "--lsp", "typescript-language-server", "--", "--stdi
 enabled = false
 startup_timeout_sec = 80.0
 tool_timeout_sec = 1800.0
+
+[mcp_servers.jscpd]
+command = "jscpd"
+args = ["--mcp", "--semantic", "--semantic-url", "http://127.0.0.1:8080/v1", "--semantic-model", "nomic-ai/CodeRankEmbed", "."]
+startup_timeout_sec = 120.0
 
 [mcp_servers.nixos]
 command = "nix"
@@ -321,6 +326,9 @@ trust_level = "trusted"
 [projects."/home/ms/workspace/school/smvit"]
 trust_level = "trusted"
 
+[projects."/home/ms/workspace/node-learning"]
+trust_level = "trusted"
+
 [notice]
 fast_default_opt_out = true
 
@@ -339,6 +347,7 @@ fullscreen_transcript = false
 "gpt-5.5" = 4
 "gpt-5.6-sol" = 4
 gpt-6-astra = 4
+"gpt-6.1-sol" = 4
 
 [plugins."expo@openai-curated"]
 enabled = true

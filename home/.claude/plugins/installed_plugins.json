@@ -25,19 +25,19 @@
       {
         "scope": "project",
         "projectPath": "/home/ms/workspace/unit/clinic-control-dashboard",
-        "installPath": "/home/ms/.claude/plugins/cache/claude-plugins-official/chrome-devtools-mcp/1.9.0",
-        "version": "1.9.0",
+        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/chrome-devtools-mcp/1.11.0",
+        "version": "1.11.0",
         "installedAt": "2026-03-23T17:51:12.166Z",
-        "lastUpdated": "2026-09-14T10:37:44.154Z",
-        "gitCommitSha": "c2d8009ff75f76bce1ec4cf79c2467b50d81725e"
+        "lastUpdated": "2026-10-16T12:52:04.518Z",
+        "gitCommitSha": "a878bcad39584337e055778353246820deafa7c0"
       },
       {
         "scope": "user",
-        "installPath": "/home/ms/.claude/plugins/cache/claude-plugins-official/chrome-devtools-mcp/1.9.0",
-        "version": "1.9.0",
+        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/chrome-devtools-mcp/1.11.0",
+        "version": "1.11.0",
         "installedAt": "2026-05-11T08:02:54.360Z",
-        "lastUpdated": "2026-09-14T10:37:45.911Z",
-        "gitCommitSha": "a1612be8e01401cf1711c64bc2ef5da5763ba956"
+        "lastUpdated": "2026-10-16T12:52:06.602Z",
+        "gitCommitSha": "a878bcad39584337e055778353246820deafa7c0"
       }
     ],
     "starship-claude@starship-claude": [
@@ -54,31 +54,31 @@
     "superpowers@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/ms/.claude/plugins/cache/claude-plugins-official/superpowers/6.4.1",
-        "version": "6.4.1",
+        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/superpowers/7.0.2",
+        "version": "7.0.2",
         "installedAt": "2026-05-11T08:02:52.799Z",
-        "lastUpdated": "2026-09-23T08:24:07.760Z",
-        "gitCommitSha": "5bf4e78011075bcfc0dc295f0724994cd123ee71"
+        "lastUpdated": "2026-11-13T13:19:37.108Z",
+        "gitCommitSha": "22f0b463e7a5e579904dd6211a520321035526f7"
       }
     ],
     "code-review@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/code-review/d4226d062928",
-        "version": "d4226d062928",
+        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/code-review/1.0.1",
+        "version": "1.0.1",
         "installedAt": "2026-05-11T08:02:52.843Z",
-        "lastUpdated": "2026-10-06T11:09:59.695Z",
-        "gitCommitSha": "d4226d062928f8d9505dbdeadd10217d23361052"
+        "lastUpdated": "2026-10-28T13:20:19.936Z",
+        "gitCommitSha": "f8c5e7a1dcb71b10cb74586224b5401f3de5db28"
       }
     ],
     "security-guidance@claude-plugins-official": [
       {
         "scope": "user",
-        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/security-guidance/2.0.10",
-        "version": "2.0.10",
+        "installPath": "/home/ms/.claude-uniit/plugins/cache/claude-plugins-official/security-guidance/2.0.20",
+        "version": "2.0.20",
         "installedAt": "2026-05-11T08:02:52.889Z",
-        "lastUpdated": "2026-10-06T11:09:59.686Z",
-        "gitCommitSha": "d4226d062928f8d9505dbdeadd10217d23361052"
+        "lastUpdated": "2026-11-13T13:19:35.792Z",
+        "gitCommitSha": "f75f5b25ae94f4332be4ff5f18435741d2589bdb"
       }
     ],
     "agent-skills@addy-agent-skills": [

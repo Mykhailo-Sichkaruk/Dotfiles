@@ -1,5 +1,10 @@
 {
   "mcpServers": {
+    "jscpd": {
+      "type": "stdio",
+      "command": "jscpd",
+      "args": ["--mcp", "--semantic", "--semantic-url", "http://127.0.0.1:8080/v1", "--semantic-model", "nomic-ai/CodeRankEmbed", "."]
+    },
     "dbeaver": {
       "command": "npx",
       "args": ["-y", "dbeaver-mcp-server@latest"],

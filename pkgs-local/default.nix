@@ -1,5 +1,6 @@
 {
   comfyui-nix,
+  jscpd-src,
   nixvim,
   nvim-mcp,
   pkgs,
@@ -11,6 +12,16 @@ let
   archiMcpPort = 8766;
 in
 rec {
+  codex = pkgs-unstable.callPackage ./codex/package.nix { };
+
+  jscpd = pkgs.callPackage ./jscpd/package.nix {
+    jscpdPackage = jscpd-src.packages.${system}.default;
+  };
+
+  jscpdTeiModel = pkgs.callPackage ./jscpd/tei-model.nix {
+    semanticModel = jscpd.semanticModel;
+  };
+
   comfyui = pkgs.callPackage ./comfyui/package.nix {
     comfyuiPackage = comfyui-nix.packages.${system}.cuda;
   };
@@ -37,6 +48,7 @@ rec {
 
   nvim = import ./nvim/package.nix {
     inherit
+      jscpd
       nixvim
       nvim-mcp
       pkgs
@@ -50,5 +62,6 @@ rec {
   playwrightBrowsers1217 = pkgs.callPackage ./playwright-browsers-1217/package.nix { };
 
   ripgrepZnver3 = pkgs.callPackage ./ripgrep-znver3/package.nix { };
+
 
 }

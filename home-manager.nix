@@ -6,23 +6,6 @@
 }:
 
 let
-  peekWithoutFfmpegPipeDeadlock = pkgs.peek.overrideAttrs (oldAttrs: {
-    # Peek waits for FFmpeg to exit before reading its redirected output. Once
-    # that pipe fills, FFmpeg cannot exit and Peek remains on "Rendering"
-    # forever. Keep only the recording control pipe and inherit FFmpeg output.
-    postPatch = (oldAttrs.postPatch or "") + ''
-      substituteInPlace src/recording/cli-screen-recorder.vala \
-        --replace-fail \
-          'SubprocessFlags.STDIN_PIPE | SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_MERGE' \
-          'SubprocessFlags.STDIN_PIPE'
-
-      substituteInPlace src/post-processing/cli-post-processor.vala \
-        --replace-fail \
-          'SubprocessFlags.STDOUT_PIPE | SubprocessFlags.STDERR_MERGE' \
-          'SubprocessFlags.NONE'
-    '';
-  });
-
   dbeaverWithMetalLaf = pkgs.dbeaver-bin.overrideAttrs (oldAttrs: {
     postInstall = (oldAttrs.postInstall or "") + ''
       dbeaverIni="$out/opt/dbeaver/dbeaver.ini"
@@ -79,23 +62,23 @@ in
     username = "ms";
     homeDirectory = "/home/ms";
     packages = [
-      pkgs-unstable.claude-code
-      # pkgs-unstable.codex
+      localPackages.jscpd
       pkgs-unstable.pipx
     ]
     ++ (with pkgs; [
+      # viber
       # calibre
-      # vscode
+      vscode
       playerctl
       obsidian
       yt-dlp
       # neomutt
       pulsemixer
       pipewire
-      drawio
+      # drawio
       vimivWithModernFormats
       pkgs.nur.repos."vieb-nix".vieb
-      peekWithoutFfmpegPipeDeadlock
+      # peekWithoutFfmpegPipeDeadlock
       discord
       telegram-desktop
       teams-for-linux
@@ -128,15 +111,18 @@ in
   xsession.numlock.enable = true;
 
   programs = {
-
+    claude-code = {
+      enable = true;
+      package = pkgs-unstable.claude-code;
+    };
     codex = {
       enable = true;
-      package = pkgs-unstable.codex;
+      package = localPackages.codex;
       enableMcpIntegration = true;
     };
     yarn.enable = true;
     anki = {
-      enable = true;
+      enable = false;
       addons = [
         (pkgs.ankiAddons.anki-connect.withConfig {
           config.port = 8765;
@@ -155,6 +141,11 @@ in
     keychain = {
       enable = true;
       keys = [ "bos_class_vm" ];
+      # Reuse the SSH agent provided by programs.gnupg.agent.
+      extraFlags = [
+        "--quiet"
+        "--ssh-allow-gpg"
+      ];
     };
   };
 
@@ -176,7 +167,7 @@ in
     };
   };
 
-  services.easyeffects.enable = true;
+  services.easyeffects.enable = false;
 
   services.syncthing = {
     enable = true;
@@ -184,19 +175,19 @@ in
     settings.folders."/home/ms/Sync".id = "laptop_phone";
   };
 
-  systemd.user.services.languagetool = {
-    Unit = {
-      Description = "LanguageTool HTTP server";
-      Documentation = [ "https://dev.languagetool.org/http-server.html" ];
-    };
-
-    Service = {
-      ExecStart = "${pkgs.languagetool}/bin/languagetool-http-server --port 8081";
-      Environment = [ "JAVA_TOOL_OPTIONS=-Xmx2G" ];
-      Restart = "on-failure";
-      RestartSec = 5;
-    };
-
-    Install.WantedBy = [ "default.target" ];
-  };
+  # systemd.user.services.languagetool = {
+  #   Unit = {
+  #     Description = "LanguageTool HTTP server";
+  #     Documentation = [ "https://dev.languagetool.org/http-server.html" ];
+  #   };
+  #
+  #   Service = {
+  #     ExecStart = "${pkgs.languagetool}/bin/languagetool-http-server --port 8081";
+  #     Environment = [ "JAVA_TOOL_OPTIONS=-Xmx2G" ];
+  #     Restart = "on-failure";
+  #     RestartSec = 5;
+  #   };
+  #
+  #   Install.WantedBy = [ "default.target" ];
+  # };
 }
