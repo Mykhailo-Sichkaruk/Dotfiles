@@ -1,6 +1,7 @@
-{ pkgs-unstable, ... }:
+{ inputs, pkgs-unstable, ... }:
 
 {
+  system.configurationRevision = inputs.self.rev or inputs.self.dirtyRev or null;
   nix = {
     package = pkgs-unstable.nixVersions.nix_2_36;
     optimise.automatic = true;

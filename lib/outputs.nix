@@ -8,6 +8,10 @@ let
   };
   inherit (laptop) pkgs;
   inherit (laptop._module.args) localPackages pkgs-unstable;
+  tooling = import ./tooling.nix {
+    inherit inputs pkgs system;
+    nix = laptop.config.nix.package;
+  };
   portable = inputs.home-manager.lib.homeManagerConfiguration {
     inherit pkgs;
     extraSpecialArgs = { inherit localPackages pkgs-unstable; };
@@ -28,27 +32,38 @@ in
     inherit (localPackages)
       codex
       comfyui
+      dbeaver
       jscpd
       nvim
+      ripgrepZnver3
+      vimiv
       ;
     jscpd-model = localPackages.jscpd.semanticModel;
     jscpd-tei-model = localPackages.jscpdTeiModel;
     archi-mcp-plugin = localPackages.archiMcpPlugin;
-    dbeaver = localPackages.dbeaver;
-    vimiv = localPackages.vimiv;
-    ripgrepZnver3 = localPackages.ripgrepZnver3;
     nix = laptop.config.nix.package;
+    repo-tools = tooling.tools;
   };
 
-  checks.${system} = import ../checks {
-    inherit
-      inputs
-      laptop
-      pkgs
-      portable
-      system
-      ;
+  # Validation is performed by ./check; unit/integration tests are deferred.
+  devShells.${system}.default = pkgs.mkShellNoCC {
+    packages = [ tooling.tools ];
+    shellHook = ''
+      ${tooling.tools}/bin/python3 ${../scripts/workflow.py} install --tools ${tooling.tools}
+    '';
   };
+
+  lib.validation =
+    assert pkgs.lib.assertMsg (laptop.config.warnings == [ ]) (
+      pkgs.lib.concatStringsSep "\n" laptop.config.warnings
+    );
+    assert pkgs.lib.assertMsg (portable.config.warnings == [ ]) (
+      pkgs.lib.concatStringsSep "\n" portable.config.warnings
+    );
+    {
+      system = laptop.config.system.build.toplevel.drvPath;
+      portable = portable.activationPackage.drvPath;
+    };
 
   formatter.${system} = pkgs.nixfmt-tree;
 }

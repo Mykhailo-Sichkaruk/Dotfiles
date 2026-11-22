@@ -15,7 +15,9 @@ describe compatibility defaults; they do not track the installed release.
   local packages to NixOS, Home Manager, and flake package outputs.
 - `programs/system/` owns system features; `programs/home/` owns user features.
 - `pkgs-local/` contains package definitions, wrappers, and remaining fixes.
-- `checks/` contains warning, integration, and configuration migration checks.
+- `lib/tooling.nix` declares the pinned local hook tools and checks.
+- `scripts/workflow.py` implements validation and the local release lifecycle.
+- [AGENTS.md](AGENTS.md) defines the update and release process for coding agents.
 
 The TEI service owns its port and model in `my.services.jscpdTei`; its derived
 `client` settings feed Neovim, Claude, and Codex. The desktop DPI and Archi MCP
@@ -23,7 +25,41 @@ port are defined in `modules/nixos/shared-settings.nix`. Home Manager reads
 system settings through `osConfig`. Independent experimental flakes retain
 their own pins, including protocol-sensitive llama workers.
 
-## Updating
+## Local checks
+
+Everything runs locally. There is no CI or repository test suite at this stage.
+Install hooks after cloning, or enter the development shell:
+
+```sh
+./install-hooks
+nix develop
+```
+
+Pre-commit checks staged changes with Gitleaks, nixfmt, Statix, conservative
+Deadnix, ShellCheck, JSON/TOML and Nix/Python syntax checks, and merge-conflict
+marker checks. Hooks check formatting without rewriting files. Format changes
+explicitly, then stage them again. Use `./install-hooks --refresh` after changing
+tool inputs or hook definitions. The tools have a GC root under `.git/dotfiles`.
+
+```sh
+./check --fast   # all tracked files, static checks only
+./check          # static checks, current-source scan, strict flake evaluation
+./check --history        # scan commits since the reviewed historical boundary
+./check --audit-history  # full audit, including known historical findings
+```
+
+Strict evaluation covers every exported package, the full NixOS system and
+portable Home Manager activation, including module warning lists. It does not
+build the full system. Pre-push repeats validation for each outgoing committed
+snapshot in an isolated checkout and scans its new history. Deleted secrets in
+intermediate commits are still detected.
+
+Existing historical exposure is documented in
+[security/history-baseline.json](security/history-baseline.json). It does not
+exempt current source or newer commits. Local credential files are preserved
+but untracked; exposed credentials still require provider-side rotation.
+
+## Weekly updates and releases
 
 For every update:
 
@@ -43,32 +79,50 @@ For every update:
 5. Evaluate before building, and distinguish build success from activation
    and post-reboot validation.
 
-```sh
-nix flake update
-./check
-nix build --no-link .#nixosConfigurations.MS_NixLaptop.config.system.build.toplevel
-sudo nixos-rebuild switch --flake .#MS_NixLaptop
-```
+Use small commits during the week. At the weekend, review current primary
+upstream release notes and pinned package sources before updating `flake.lock`
+with `nix flake update`. This repository uses flakes rather than mutable Nix
+channels. Review migrations, native replacements for custom configuration, and
+whether upstream fixes make local patches obsolete. Keep optional workflow
+recommendations separate from required compatibility changes.
 
-`./check` evaluates the full system and portable Home Manager activation,
-requires empty module warning lists, and builds the small integration and
-Codex settings migration checks. It does not build the complete system.
-To evaluate every exported package, including disabled applications, also run:
+After committing the complete candidate and its release notes:
 
 ```sh
-nix flake check --no-build --abort-on-warn --show-trace
+./release next-version
+./release verify HEAD
+./release create --notes releases/my-release.md
 ```
+
+Tags use ISO week-year and a counter, for example `v2026-W47.1`, then
+`v2026-W47.2`. `create` requires a clean worktree, checks the exact committed
+snapshot, fully builds NixOS and portable Home Manager, and creates a signed
+annotated tag only after success. Existing release tags cannot be replaced or
+deleted through the local hooks. No command pushes, switches, or reboots.
+
+Build records and GC roots live under `.git/dotfiles`. Roots retain the newest
+two releases, the last boot-verified release, and active/booted releases. Git
+tags alone do not retain store outputs. To build a candidate without tagging,
+use `./release verify HEAD --build`.
+
+Activation and reboot are separate manual steps. After activating the exact
+release and checking service/application health, record its state:
+
+```sh
+./release record v2026-W47.1 switched
+# After a successful reboot and health checks:
+./release record v2026-W47.1 boot-verified
+./release status
+```
+
+The helper checks `/run/current-system` or `/run/booted-system` against the
+recorded build before accepting those states. See [AGENTS.md](AGENTS.md) for
+upstream review, layering, deployment and recovery requirements.
 
 The optional ComfyUI package has a guarded Linux override in
 `pkgs-local/comfyui/upstream.nix` for an upstream deprecated platform lookup.
 Review or remove it when updating that input; it leaves upstream's dependency
 pins and other package settings intact.
-
-Run the upstream jscpd tests separately with:
-
-```sh
-nix build --no-link .#checks.x86_64-linux.jscpd
-```
 
 New imports must be visible to the Git-backed flake. Track new files before
 evaluating, or deliberately evaluate a filtered snapshot. An unrestricted

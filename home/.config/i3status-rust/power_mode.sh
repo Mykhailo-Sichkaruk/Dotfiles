@@ -15,7 +15,6 @@ fi
 GREY="{\"icon\":\"\",\"state\":\"Info\", \"text\": \"\\Uf111\"}" # quiet 
 ORANGE="{\"icon\":\"\",\"state\":\"Warning\", \"text\": \"\Uf111\"}" # balanced
 RED="{\"icon\":\"\",\"state\":\"Critical\", \"text\": \"\Uf111\"}" # performance
-json=true
 
 # Check the value and print the corresponding symbol
 if [[ "$profile" == "performance" ]]; then

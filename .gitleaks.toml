@@ -1,0 +1,14 @@
+title = "Dotfiles secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public GPG signing fingerprints verified in Git and NeoMutt settings"
+condition = "AND"
+regexTarget = "secret"
+paths = ['''(^|/)(programs/home/git\.nix|home/\.gitconfig|home/\.config/neomutt/gpg\.rc)$''']
+regexes = [
+  '''^7E61AB8D3230325AEF773B7BFC4A9CC75051A225$''',
+  '''^D305E0B0749A18C82D0BD1E5900337E08F88C22A$''',
+]

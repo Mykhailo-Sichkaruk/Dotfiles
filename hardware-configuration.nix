@@ -8,20 +8,22 @@
 {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
 
-  boot.initrd.availableKernelModules = [
-    "usbmon"
-    "nvme"
-    "xhci_pci"
-    "usbhid"
-    "usb_storage"
-    "sd_mod"
-  ];
-  boot.initrd.kernelModules = [
-    "dm-snapshot"
-    "tcp_bbr"
-    "sch_fq"
-  ];
-  boot.extraModulePackages = [ ];
+  boot = {
+    initrd.availableKernelModules = [
+      "usbmon"
+      "nvme"
+      "xhci_pci"
+      "usbhid"
+      "usb_storage"
+      "sd_mod"
+    ];
+    initrd.kernelModules = [
+      "dm-snapshot"
+      "tcp_bbr"
+      "sch_fq"
+    ];
+    extraModulePackages = [ ];
+  };
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/ffb7c1c3-8f4c-4a08-a077-5f5bcc4000bf";
     fsType = "ext4";
@@ -46,10 +48,11 @@
     }
   ];
 
-  networking.useDHCP = lib.mkDefault true;
-  networking.interfaces.enp2s0.useDHCP = lib.mkDefault true;
-  networking.interfaces.wlo1.useDHCP = lib.mkDefault true;
-
+  networking = {
+    useDHCP = lib.mkDefault true;
+    interfaces.enp2s0.useDHCP = lib.mkDefault true;
+    interfaces.wlo1.useDHCP = lib.mkDefault true;
+  };
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 }

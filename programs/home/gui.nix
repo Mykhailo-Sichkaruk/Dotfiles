@@ -1,6 +1,5 @@
 { pkgs, ... }:
 
-
 {
 
   services.sxhkd = {

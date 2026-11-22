@@ -20,62 +20,63 @@ in
   };
 
   config = {
-    programs.mcp = {
-      enable = true;
-      servers.jscpd = {
-        command = lib.getExe localPackages.jscpd;
-        args = [
-          "--mcp"
-          "--semantic"
-          "--semantic-url"
-          client.url
-          "--semantic-model"
-          client.model
-          "."
-        ];
-      };
-    };
-    programs.claude-code.enableMcpIntegration = true;
-    programs.codex = {
-      enableMcpIntegration = true;
-      settings.mcp_servers = {
-        # Per-client settings replace a whole shared server in this HM release.
-        jscpd = {
-          inherit (config.programs.mcp.servers.jscpd) command args;
-          startup_timeout_sec = 120.0;
-        };
-        archi = {
-          url = osConfig.my.apps.archiMcp.url;
-          enabled = config.my.apps.archi.enable;
-          tools =
-            lib.genAttrs
-              [
-                "folders"
-                "list_script_engines"
-                "list_views"
-                "run_script"
-                "search"
-                "status"
-              ]
-              (_: {
-                approval_mode = "approve";
-              });
-        };
-        anki-mcp = {
-          command = "npx";
+    programs = {
+      mcp = {
+        enable = true;
+        servers.jscpd = {
+          command = lib.getExe localPackages.jscpd;
           args = [
-            "-y"
-            "@ankimcp/anki-mcp-server"
-            "--stdio"
+            "--mcp"
+            "--semantic"
+            "--semantic-url"
+            client.url
+            "--semantic-model"
+            client.model
+            "."
           ];
-          enabled = true;
-          startup_timeout_sec = 80.0;
-          tools.sync.approval_mode = "approve";
-          env.ANKI_CONNECT_URL = "http://127.0.0.1:${toString config.my.apps.ankiConnect.port}";
+        };
+      };
+      claude-code.enableMcpIntegration = true;
+      codex = {
+        enableMcpIntegration = true;
+        settings.mcp_servers = {
+          # Per-client settings replace a whole shared server in this HM release.
+          jscpd = {
+            inherit (config.programs.mcp.servers.jscpd) command args;
+            startup_timeout_sec = 120.0;
+          };
+          archi = {
+            url = osConfig.my.apps.archiMcp.url;
+            enabled = config.my.apps.archi.enable;
+            tools =
+              lib.genAttrs
+                [
+                  "folders"
+                  "list_script_engines"
+                  "list_views"
+                  "run_script"
+                  "search"
+                  "status"
+                ]
+                (_: {
+                  approval_mode = "approve";
+                });
+          };
+          anki-mcp = {
+            command = "npx";
+            args = [
+              "-y"
+              "@ankimcp/anki-mcp-server"
+              "--stdio"
+            ];
+            enabled = true;
+            startup_timeout_sec = 80.0;
+            tools.sync.approval_mode = "approve";
+            env.ANKI_CONNECT_URL = "http://127.0.0.1:${toString config.my.apps.ankiConnect.port}";
+          };
         };
       };
     };
-
     # Let the native module serialize/transform MCP settings, but keep the live
     # file writable: Codex stores preferences and project trust beside them.
     home.file.".codex/config.toml".target = "${config.xdg.configHome}/codex/nix-settings.toml";

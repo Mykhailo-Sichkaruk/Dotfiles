@@ -18,7 +18,7 @@ rec {
   };
 
   jscpdTeiModel = pkgs.callPackage ./jscpd/tei-model.nix {
-    semanticModel = jscpd.semanticModel;
+    inherit (jscpd) semanticModel;
   };
 
   comfyui = pkgs.callPackage ./comfyui/package.nix {

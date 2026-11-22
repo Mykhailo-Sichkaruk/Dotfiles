@@ -17,14 +17,16 @@ in
 
   config = lib.mkMerge [
     (lib.mkIf cfg.archi.enable {
-      home.packages = [ localPackages.archi ];
+      home = {
+        packages = [ localPackages.archi ];
 
-      home.file.".archi/dropins" = {
-        source = "${localPackages.archiDropins}/share/archi-dropins";
-        recursive = true;
+        file.".archi/dropins" = {
+          source = "${localPackages.archiDropins}/share/archi-dropins";
+          recursive = true;
+        };
+
+        file."Documents/Archi/scripts/.keep".text = "";
       };
-
-      home.file."Documents/Archi/scripts/.keep".text = "";
     })
 
     (lib.mkIf cfg.comfyui.enable {

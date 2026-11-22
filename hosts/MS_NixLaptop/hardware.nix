@@ -8,6 +8,8 @@
 {
   boot = {
     extraModulePackages = [ config.boot.kernelPackages.lenovo-legion-module ];
+    blacklistedKernelModules = [ "nouveau" ];
+    kernelParams = lib.mkBefore [ "amd_pstate=active" ];
     loader = {
       efi.canTouchEfiVariables = true;
       grub = {
@@ -39,40 +41,32 @@
     '';
   };
 
-  hardware.nvidia = {
-    modesetting.enable = true;
-    nvidiaSettings = true;
-    open = false;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+  hardware = {
+    nvidia = {
+      modesetting.enable = true;
+      nvidiaSettings = true;
+      open = false;
+      package = config.boot.kernelPackages.nvidiaPackages.stable;
 
-    powerManagement = {
-      enable = true;
-      finegrained = false;
-    };
-
-    prime = {
-      sync.enable = false;
-      reverseSync.enable = false;
-      allowExternalGpu = true;
-      offload = {
+      powerManagement = {
         enable = true;
-        enableOffloadCmd = true;
+        finegrained = false;
       };
 
-      amdgpuBusId = "PCI:5:0:0";
-      nvidiaBusId = "PCI:1:0:0";
+      prime = {
+        sync.enable = false;
+        reverseSync.enable = false;
+        allowExternalGpu = true;
+        offload = {
+          enable = true;
+          enableOffloadCmd = true;
+        };
+
+        amdgpuBusId = "PCI:5:0:0";
+        nvidiaBusId = "PCI:1:0:0";
+      };
     };
-  };
-
-  boot.blacklistedKernelModules = [
-    "nouveau"
-  ];
-
-  boot.kernelParams = lib.mkBefore [ "amd_pstate=active" ];
-  hardware.amdgpu.opencl.enable = true;
-  powerManagement.powertop.enable = false;
-
-  hardware = {
+    amdgpu.opencl.enable = true;
     i2c.group = "i2c";
     graphics = {
       enable = true;
@@ -87,4 +81,5 @@
       };
     };
   };
+  powerManagement.powertop.enable = false;
 }

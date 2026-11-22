@@ -1,0 +1,17 @@
+{
+  "history_boundary": "20c227b016ed346ac37d55a166464d23adf5bd72",
+  "reviewed_at": "2026-11-21",
+  "scope": "Historical exposure record only. Current source and all commits after the boundary must scan clean.",
+  "historical_findings": {
+    "generic-api-key": 5,
+    "discord-client-secret": 346,
+    "discord-client-id": 337,
+    "openai-api-key": 3
+  },
+  "notes": [
+    "Historical browser add-on catalog matches are not verified user credentials.",
+    "Public GPG fingerprints are narrowly allowlisted in .gitleaks.toml.",
+    "The tracked OpenAI .env and legacy mutable assistant config are removed from current source; local files are preserved.",
+    "Previously exposed credentials need provider-side rotation. History has not been rewritten."
+  ]
+}

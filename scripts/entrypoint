@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd -- "$(dirname -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")")"
+workflow_command="$(basename -- "$0")"
+workflow_tools="$(git rev-parse --path-format=absolute --git-common-dir)/dotfiles/tools"
+if [[ ! -x "$workflow_tools/bin/python3" ]] || [[ "$workflow_command" == install-hooks && "${1:-}" == --refresh ]]; then
+  mkdir -p "$(dirname -- "$workflow_tools")"
+  nix build --no-update-lock-file --no-write-lock-file .#repo-tools --out-link "$workflow_tools"
+fi
+case "$workflow_command" in
+  check) set -- check "$@" ;;
+  release) ;;
+  install-hooks)
+    if [[ "${1:-}" == --refresh ]]; then shift; fi
+    set -- install "$@"
+    ;;
+  *) echo "Unknown workflow command: $workflow_command" >&2; exit 2 ;;
+esac
+exec "$workflow_tools/bin/python3" scripts/workflow.py "$@"

@@ -1,12 +1,1 @@
-#!/usr/bin/env bash
-set -euo pipefail
-
-cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")"
-exec nix build --no-link --no-write-lock-file --abort-on-warn --show-trace \
-  --option eval-cache false \
-  --option lint-url-literals fatal \
-  --option lint-short-path-literals fatal \
-  .#checks.x86_64-linux.warnings \
-  .#checks.x86_64-linux.codex-settings \
-  .#checks.x86_64-linux.integrations \
-  "$@"
+scripts/entrypoint
