@@ -11,8 +11,6 @@
 }:
 
 rec {
-  codex = pkgs-unstable.callPackage ./codex/package.nix { };
-
   jscpd = pkgs.callPackage ./jscpd/package.nix {
     jscpdPackage = jscpd-src.packages.${system}.default;
   };

@@ -147,3 +147,13 @@ preserving the original repository file. The merge never reads live user
 settings during Nix evaluation or puts their values in a generated store file.
 
 Restart assistant sessions after rebuilding to use the new MCP package.
+
+Home Manager and the `.#codex` flake output use the pinned `pkgs-unstable.codex`.
+With `features.daemon_auto_start` enabled, opening an interactive Codex session
+starts the shared daemon. To keep the daemon on the Nix package, set
+`updater.autoUpdateEnabled` to `false` in
+`~/.codex/app-server-daemon/settings.json`. After a Nix upgrade, run
+`codex app-server daemon version` to compare the CLI and running daemon versions.
+
+To enable remote control, run `codex remote-control start`. Use
+`codex remote-control pair` to generate a short-lived pairing code.

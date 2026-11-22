@@ -29,8 +29,8 @@ in
   homeConfigurations.portable = portable;
 
   packages.${system} = {
+    inherit (pkgs-unstable) codex;
     inherit (localPackages)
-      codex
       comfyui
       dbeaver
       jscpd

@@ -95,7 +95,7 @@
     };
     codex = {
       enable = true;
-      package = localPackages.codex;
+      package = pkgs-unstable.codex;
     };
     yarn.enable = true;
     anki = {
