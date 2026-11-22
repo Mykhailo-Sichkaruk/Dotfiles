@@ -97,6 +97,7 @@
     codex = {
       enable = true;
       package = pkgs-unstable.codex;
+      settings.features.daemon_auto_start = true;
     };
     yarn.enable = true;
     anki = {
