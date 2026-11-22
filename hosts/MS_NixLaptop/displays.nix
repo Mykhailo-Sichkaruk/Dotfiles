@@ -32,6 +32,17 @@ _:
         "00000000000000000000000000000000000000000000000000000000000000f0"
       ];
 
+      samsung8Edid = builtins.concatStringsSep "" [
+        "00ffffffffffff004c2d107643344130ffff0103803c22782a94e5a6574da326"
+        "0a5054254b00714f810081c081809500a9c0b3000101565e00a0a0a029503020"
+        "350055512100001a000000fd0032641e973c000a202020202020000000fc004c"
+        "53323744363078550a202020000000ff00484b32593630303539320a20200179"
+        "020332f14790401f041303122309070783010000e2004fe305c00067030c0010"
+        "00b84467d85dc401788000e60605015a5a005aa000a0a0a04650302035005551"
+        "2100001a023a801871382d40582c450055512100001e00000000000000000000"
+        "00000000000000000000000000000000000000000000000000000000000000f0"
+      ];
+
       lgEdid = builtins.concatStringsSep "" [
         "00ffffffffffff001e6d965ca0bf07000c230103803c2278ea8cb5af4f43ab26"
         "0e5054210800d1c06140010101010101010101010101efe700a0a0a04c503020"
@@ -48,6 +59,27 @@ _:
         primary = true;
         mode = "1920x1080";
         rate = "120.00";
+      };
+
+      mkSamsungProfile = edid: {
+        fingerprint = {
+          eDP = laptopEdid;
+          HDMI-A-0 = edid;
+        };
+
+        config = {
+          eDP = laptop // {
+            position = "0x1440";
+          };
+
+          HDMI-A-0 = {
+            enable = true;
+            primary = false;
+            mode = "2560x1440";
+            rate = "99.95";
+            position = "0x0";
+          };
+        };
       };
     in
     {
@@ -105,26 +137,8 @@ _:
           };
         };
 
-        ynet-samsung-7 = {
-          fingerprint = {
-            eDP = laptopEdid;
-            HDMI-A-0 = samsung7Edid;
-          };
-
-          config = {
-            eDP = laptop // {
-              position = "0x1440";
-            };
-
-            HDMI-A-0 = {
-              enable = true;
-              primary = false;
-              mode = "2560x1440";
-              rate = "99.95";
-              position = "0x0";
-            };
-          };
-        };
+        ynet-samsung-7 = mkSamsungProfile samsung7Edid;
+        ynet-samsung-8 = mkSamsungProfile samsung8Edid;
       };
     };
 }
