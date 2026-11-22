@@ -45,6 +45,7 @@
       pkgs-unstable.pipx
     ]
     ++ (with pkgs; [
+      bubblewrap
       # viber
       # calibre
       vscode
