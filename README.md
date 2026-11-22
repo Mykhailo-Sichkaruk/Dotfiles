@@ -28,12 +28,20 @@ their own pins, including protocol-sensitive llama workers.
 ## Local checks
 
 Everything runs locally. There is no CI or repository test suite at this stage.
-Install hooks after cloning, or enter the development shell:
+Direnv enters the pinned development shell automatically in this repository.
+After cloning, review `.envrc` and allow it once:
 
 ```sh
-./install-hooks
-nix develop
+direnv allow
 ```
+
+The shell installs or refreshes the Git hooks. `nix develop` remains available
+for manual entry, and `./install-hooks` installs the hooks without entering the
+shell. Local direnv cache files are ignored by Git.
+
+Neovim uses `nixd` for Nix language support, `nixfmt` on save, and Statix and
+Deadnix diagnostics when opening or saving Nix files. Editor and hook packages
+and conservative Deadnix arguments share one definition in `lib/nix-tools.nix`.
 
 Pre-commit checks staged changes with Gitleaks, nixfmt, Statix, conservative
 Deadnix, ShellCheck, JSON/TOML and Nix/Python syntax checks, and merge-conflict

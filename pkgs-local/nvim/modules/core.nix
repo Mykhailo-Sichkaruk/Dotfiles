@@ -1,4 +1,9 @@
-{ pkgs, pkgs-unstable, ... }:
+{
+  pkgs,
+  pkgs-unstable,
+  nixTools,
+  ...
+}:
 {
   env.NVIM_APPNAME = "vix";
 
@@ -43,7 +48,6 @@
       fd
       gh
       git
-      nixfmt
       nodejs
       prettier
       prettierd
@@ -51,6 +55,7 @@
       stylua
     ]
     ++ [
+      nixTools.nixfmt
       pkgs-unstable.typescript
     ];
 }

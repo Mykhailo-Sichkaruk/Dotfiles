@@ -23,7 +23,8 @@ a new request. Nix builds may still execute their packages' normal build checks.
    refactoring and application adoption.
 2. Install local hooks with `./install-hooks` after cloning. Run it with
    `--refresh` after changes to the tool inputs or hook definitions. `nix develop`
-   also installs the hooks and retains their tools through a GC root.
+   also installs the hooks and retains their tools through a GC root. Direnv
+   enters this shell automatically after the repository's `.envrc` is allowed.
 3. Pre-commit checks staged content: Gitleaks with redacted output, nixfmt in
    check mode, Statix, conservative Deadnix, ShellCheck, syntax checks, and merge
    conflict markers. Format explicitly and restage; hooks do not auto-fix files.
@@ -72,6 +73,7 @@ Before preparing a weekly release:
   package fixes and wrappers live under `pkgs-local`.
 - Ports, model IDs, paths and other dependent values have one owner. Consumers
   derive settings from it. Preserve intentional public function interfaces.
+- Nix editor tools and hook packages/Deadnix arguments share `lib/nix-tools.nix`.
 - `system.stateVersion` and `home.stateVersion` are compatibility settings, not
   release counters. Do not bump them as part of routine updates.
 - Surface and fix Nix warnings. Strict evaluation uses fatal parser lints,

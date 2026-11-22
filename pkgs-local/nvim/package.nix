@@ -19,6 +19,7 @@ let
   nixvimPackage = nixvim.legacyPackages.${system}.makeNixvimWithModule {
     inherit pkgs;
     extraSpecialArgs = {
+      nixTools = import ../../lib/nix-tools.nix { inherit pkgs; };
       inherit
         jscpd
         jscpdClient

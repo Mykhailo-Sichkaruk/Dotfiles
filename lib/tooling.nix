@@ -6,9 +6,13 @@
 }:
 
 let
+  nixTools = import ./nix-tools.nix { inherit pkgs; };
   hooks = inputs.git-hooks.lib.${system}.run {
     src = ../.;
     default_stages = [ "pre-commit" ];
+    tools = {
+      inherit (nixTools) deadnix nixfmt statix;
+    };
     hooks = {
       gitleaks.enable = true;
       nixfmt = {
@@ -22,10 +26,7 @@ let
       };
       deadnix = {
         enable = true;
-        settings = {
-          noLambdaArg = true;
-          noLambdaPatternNames = true;
-        };
+        args = nixTools.deadnixArgs;
       };
       shellcheck = {
         enable = true;

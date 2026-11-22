@@ -101,6 +101,7 @@ home/.config/sxhkd/sxhkdrc
 
 # Generated local tooling configuration
 /.pre-commit-config.yaml
+/.direnv/
 
 # Mutable personal assistant configuration and browser databases
 /home/.codex/config.toml

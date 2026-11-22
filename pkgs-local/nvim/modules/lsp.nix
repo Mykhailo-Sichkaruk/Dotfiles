@@ -1,5 +1,6 @@
 {
   lib,
+  nixTools,
   pkgs-unstable,
   jscpd,
   jscpdClient,
@@ -112,6 +113,7 @@
 
       nixd = {
         enable = true;
+        package = nixTools.nixd;
         packageFallback = true;
       };
 
