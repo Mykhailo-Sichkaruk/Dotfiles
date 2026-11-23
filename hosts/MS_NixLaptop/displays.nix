@@ -43,6 +43,17 @@ _:
         "00000000000000000000000000000000000000000000000000000000000000f0"
       ];
 
+      samsung19Edid = builtins.concatStringsSep "" [
+        "00ffffffffffff004c2d7271513245301d200103803c22782a2f95a9544ca326"
+        "0f5054bfef80b300810081c081809500a9c0714f0101d97600a0a0a034503020"
+        "350055512100001a000000fd00324b1e701f000a202020202020000000fc004c"
+        "53323741363030550a202020000000ff00484e4d543730313133330a202001b0"
+        "020323f146901f041303122309070783010000e305c00067030c001000b83ee3"
+        "060501023a801871382d40582c450055512100001e023a80d072382d40102c45"
+        "8055512100001e011d007251d01e206e28550055512100001e565e00a0a0a029"
+        "503020350055512100001a8c0ad08a20e02d10103e96005551210000180000b2"
+      ];
+
       lgEdid = builtins.concatStringsSep "" [
         "00ffffffffffff001e6d965ca0bf07000c230103803c2278ea8cb5af4f43ab26"
         "0e5054210800d1c06140010101010101010101010101efe700a0a0a04c503020"
@@ -61,26 +72,31 @@ _:
         rate = "120.00";
       };
 
-      mkSamsungProfile = edid: {
-        fingerprint = {
-          eDP = laptopEdid;
-          HDMI-A-0 = edid;
-        };
-
-        config = {
-          eDP = laptop // {
-            position = "0x1440";
+      mkSamsungProfile =
+        {
+          edid,
+          rate ? "99.95",
+        }:
+        {
+          fingerprint = {
+            eDP = laptopEdid;
+            HDMI-A-0 = edid;
           };
 
-          HDMI-A-0 = {
-            enable = true;
-            primary = false;
-            mode = "2560x1440";
-            rate = "99.95";
-            position = "0x0";
+          config = {
+            eDP = laptop // {
+              position = "0x1440";
+            };
+
+            HDMI-A-0 = {
+              enable = true;
+              primary = false;
+              mode = "2560x1440";
+              inherit rate;
+              position = "0x0";
+            };
           };
         };
-      };
     in
     {
       enable = true;
@@ -137,8 +153,12 @@ _:
           };
         };
 
-        ynet-samsung-7 = mkSamsungProfile samsung7Edid;
-        ynet-samsung-8 = mkSamsungProfile samsung8Edid;
+        ynet-samsung-7 = mkSamsungProfile { edid = samsung7Edid; };
+        ynet-samsung-8 = mkSamsungProfile { edid = samsung8Edid; };
+        ynet-samsung-19 = mkSamsungProfile {
+          edid = samsung19Edid;
+          rate = "74.97";
+        };
       };
     };
 }
