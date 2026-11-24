@@ -10,6 +10,9 @@ _:
       allowAuxiliaryImperativeNetworks = true;
       secretsFile = "/etc/wpa_supplicant-secrets.conf";
       networks = {
+        TheSpot = {
+          pskRaw = "ext:psk_TheSpot";
+        };
         DL4i = {
           # authProtocols = [ "WPA3-Personal" ];
           pskRaw = "ext:psk_dl4i";
