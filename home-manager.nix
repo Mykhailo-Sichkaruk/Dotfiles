@@ -42,6 +42,7 @@
     homeDirectory = osConfig.users.users.ms.home;
     packages = [
       localPackages.jscpd
+      pkgs-unstable.discord
       pkgs-unstable.pipx
     ]
     ++ (with pkgs; [
@@ -59,7 +60,6 @@
       localPackages.vimiv
       pkgs.nur.repos."vieb-nix".vieb
       # peekWithoutFfmpegPipeDeadlock
-      discord
       telegram-desktop
       teams-for-linux
       whatsapp-electron
