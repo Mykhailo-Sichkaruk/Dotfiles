@@ -10,6 +10,9 @@ _:
       allowAuxiliaryImperativeNetworks = true;
       secretsFile = "/etc/wpa_supplicant-secrets.conf";
       networks = {
+        "Mi 9 SE" = {
+          pskRaw = "ext:psk_mi9se";
+        };
         TheSpot = {
           pskRaw = "ext:psk_TheSpot";
         };
