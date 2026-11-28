@@ -49,6 +49,11 @@ marker checks. Hooks check formatting without rewriting files. Format changes
 explicitly, then stage them again. Use `./install-hooks --refresh` after changing
 tool inputs or hook definitions. The tools have a GC root under `.git/dotfiles`.
 
+Use `./install-hooks --refresh` to repair hooks after changing runners. It
+replaces recognized pre-commit/Prek hooks without chaining legacy hooks and
+keeps the generated configuration path. A bare `pre-commit install` searches
+for a root configuration file instead and can install a hook that cannot run.
+
 ```sh
 ./check --fast   # all tracked files, static checks only
 ./check          # static checks, current-source scan, strict flake evaluation
