@@ -58,6 +58,7 @@ rec {
   mkPearDesktop = pkgs.callPackage ./pear-desktop/package.nix { };
 
   dbeaver = pkgs.callPackage ./dbeaver/package.nix { };
+  ghNotifyDesktop = pkgs.callPackage ./gh-notify-desktop/package.nix { };
   vimiv = pkgs.callPackage ./vimiv/package.nix { };
 
   playwrightBrowsers1217 = pkgs.callPackage ./playwright-browsers-1217/package.nix { };

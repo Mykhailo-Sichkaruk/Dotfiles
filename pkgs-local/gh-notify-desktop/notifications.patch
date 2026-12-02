@@ -1,0 +1,151 @@
+--- a/gh-notify-desktop
++++ b/gh-notify-desktop
+@@ -138,16 +138,18 @@
+ }
+
+ get_notifications() {
+-    local headers status_code last_modified poll_interval
++    local headers status_code etag poll_interval
++    local seen="$DATA_DIR/seen-$PARTICIPATING-$ALL" next_seen
+
+     resp="$(
+         # jq expression adopted from https://github.com/meiji163/gh-notify
+         gh_rest_api -i "/notifications?participating=$PARTICIPATING&all=$ALL" \
+-            -H "If-Modified-Since: $(
+-                [ -z "$DEBUG" ] && cat "$DATA_DIR/last-modified" 2>/dev/null
++            -H "If-None-Match: $(
++                [ -z "$DEBUG" ] && cat "$seen.etag" 2>/dev/null
+             )" \
+             --jq $'.[] | {
+             thread_id: .id,
++            updated_at: .updated_at,
+             thread_state: (if .unread then "UNREAD" else "READ" end),
+             comment_number: .subject.latest_comment_url | tostring | split("/") | last,
+             repo_slug: .repository.full_name,
+@@ -156,7 +158,7 @@
+             reason: .reason,
+             title: .subject.title
+             } | [
+-            .thread_id, .thread_state, .comment_number,
++            .updated_at, .thread_id, .thread_state, .comment_number,
+             .repo_slug, .type, .url, .reason, .title
+         ] | @tsv' 2>/dev/null
+     )"
+@@ -170,9 +172,8 @@
+
+     status_code="$(head -n1 <<<"$headers" | cut -d ' ' -f2)"
+
+-    last_modified="$(
+-        grep --ignore-case last-modified <<<"$headers" |
+-            awk -F ': ' '{print $2}'
++    etag="$(
++        awk 'tolower($1) == "etag:" {sub(/\r$/, ""); print $2; exit}' <<<"$headers"
+     )"
+
+     poll_interval="$(
+@@ -181,10 +182,6 @@
+             tr -dc '[:digit:]'
+     )"
+
+-    if [ -n "$last_modified" ]; then
+-        echo "$last_modified" >"$DATA_DIR/last-modified"
+-    fi
+-
+     if [ -n "$poll_interval" ]; then
+         echo "$poll_interval" >"$DATA_DIR/poll-interval"
+     fi
+@@ -197,13 +194,25 @@
+                 exit 0
+             fi
+
+-            # show one notification if the count is more than the specified max
+-            if [[ $(wc -l <<<"$body") -ge $GH_ND_MAX ]]; then
+-                notify_max &
+-            # otherwise, create a desktop notification per github notification
+-            else
+-                process_page "$body"
++            # A changed response can still contain previously announced threads.
++            touch "$seen" || return 2
++            next_seen="$(mktemp "$seen.XXXXXX")" || return 2
++            if ! body="$(awk -F '\t' -v next_seen="$next_seen" '
++                FILENAME == ARGV[1] { seen[$1] = $2; next }
++                NF >= 2 && $1 > seen[$2] {
++                    seen[$2] = $1
++                    sub(/^[^\t]*\t/, "")
++                    print
++                }
++                END {
++                    for (id in seen) print id "\t" seen[id] > next_seen
++                }
++            ' "$seen" - <<<"$body")" || ! show_new_notifications "$body"; then
++                rm -f "$next_seen"
++                return 2
+             fi
++            mv "$next_seen" "$seen" || return 2
++            printf '%s\n' "$etag" >"$seen.etag" || return 2
+
+             # get the count of unread notifications for use in a statusbar
+             if [ -n "$COUNT_UNREAD" ]; then
+@@ -228,13 +237,27 @@
+     esac
+ }
+
++show_new_notifications() {
++    local page="$1"
++    [ -n "$page" ] || return 0
++    if [[ $(wc -l <<<"$page") -ge $GH_ND_MAX ]]; then
++        notify_max
++    else
++        process_page "$page"
++    fi
++}
++
+ # Processes a page of GitHub notifications, extracting and formatting relevant details.
+ process_page() {
+-    local page="$1" unhashed_number number=""
++    local page="$1" number modified_type pid result=0
++    local -a pids=()
+     while IFS=$'\t' read -r thread_id thread_state comment_number repo_slug type url reason title; do
++        number=""
++        modified_type=""
+         if ! command grep -q "^null" <<<"$url"; then
+             if ! output=$(process_url "$type" "$url"); then
+-                return 1
++                result=1
++                continue
+             fi
+             read -r number modified_type <<<"$output"
+             if [[ -z $number ]]; then
+@@ -244,7 +267,14 @@
+
+         notify_thread "$thread_id" "$thread_state" "$comment_number" "$repo_slug" \
+             "${modified_type:-$type}" "$number" "$reason" "$title" &
++        pids+=("$!")
+     done <<<"$page"
++
++    # Keep Dunst action listeners alive until the popups are closed.
++    for pid in "${pids[@]}"; do
++        wait "$pid" || result=1
++    done
++    return "$result"
+ }
+
+ # Extracts and formats relevant information from a GitHub URL based on its type
+@@ -388,13 +418,14 @@
+                 -A "read,mark as read" \
+                 -A "done,mark as done" \
+                 -A "unsub,unsubscribe"
+-        )
++        ) || return
+         case "$action_response" in
+             web) ${GH_ND_OPEN_CMD} "${url}" ;;
+-            read) gh_rest_api --method PATCH "/notifications/threads/$thread_id" ;;
++            # Dunst returns 2 for user dismissal and 1 for timeout.
++            read | 2) gh_rest_api --method PATCH "/notifications/threads/$thread_id" ;;
+             done) gh_rest_api --method DELETE "/notifications/threads/$thread_id" ;;
+             unsub) gh_rest_api --method DELETE "/notifications/threads/$thread_id/subscription" ;;
+-        esac
++        esac || echo "GitHub notification action failed for thread $thread_id" >&2
+     elif _has terminal-notifier; then
+         action_response=$(
+             terminal-notifier -title "\[$repo_slug] $type: $reason" -message "\\$title" \
