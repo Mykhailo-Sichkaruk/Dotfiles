@@ -20,6 +20,7 @@
     ./programs/home/rofi.nix
     ./programs/home/dunst.nix
     ./programs/home/github-notifications.nix
+    ./programs/home/health-monitor-hub.nix
     ./programs/home/flameshot.nix
     ./programs/home/chrome.nix
     ./programs/home/pear-desktop.nix
