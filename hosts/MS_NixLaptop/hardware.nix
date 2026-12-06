@@ -22,7 +22,6 @@
     initrd.luks.devices.root = {
       allowDiscards = true;
       device = "/dev/disk/by-uuid/210151fe-69d0-4635-982d-ea2d6cdf907a";
-      preLVM = true;
     };
   };
 

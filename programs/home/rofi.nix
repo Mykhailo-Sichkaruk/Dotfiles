@@ -3,9 +3,9 @@ _:
 {
   programs.rofi = {
     enable = true;
-    terminal = "alacritty";
     theme = "PitchBlack";
-    extraConfig = {
+    settings = {
+      terminal = "alacritty";
       show-icons = true;
     };
   };
