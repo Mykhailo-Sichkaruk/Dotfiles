@@ -93,6 +93,8 @@ home/.codex/logs*
 home/.codex/state*
 home/.codex/session*
 home/.claude.json
+# Claude Code writes ~/.claude.json atomically through sibling temp files.
+home/.claude.json.*
 home/.claude/plugins/
 home/.claude/skills/
 
