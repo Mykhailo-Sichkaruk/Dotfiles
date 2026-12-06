@@ -23,6 +23,15 @@ in
     programs = {
       mcp = {
         enable = true;
+        # Attaches to the running Chrome instead of launching a new profile.
+        servers.chrome-devtools = {
+          command = "npx";
+          args = [
+            "-y"
+            "chrome-devtools-mcp@latest"
+            "--autoConnect"
+          ];
+        };
         servers.jscpd = {
           command = lib.getExe localPackages.jscpd;
           args = [
