@@ -57,9 +57,6 @@
       settings.port = 47989;
     };
     ddccontrol.enable = true;
-    # Resolve FHS paths such as /bin/bash for third-party scripts, including
-    # Claude Code plugin MCP servers that hardcode them.
-    envfs.enable = true;
     atd.enable = true;
     fstrim.enable = true;
     openssh.enable = true;
