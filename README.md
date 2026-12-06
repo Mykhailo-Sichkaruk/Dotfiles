@@ -74,7 +74,10 @@ but untracked; exposed credentials still require provider-side rotation.
 
 ## Weekly updates and releases
 
-For every update:
+Start with the [weekly release target check](AGENTS.md#weekend-upstream-review).
+A plain `nix flake update` follows the branches declared in `flake.nix`.
+When a new NixOS stable release is available, choose the target before updating
+the lockfile and compare it with the candidate's evaluated release before building.
 
 1. Read the Nix, NixOS, and Home Manager release notes for the versions being
    adopted. Look for native modules/options that can replace custom code, as

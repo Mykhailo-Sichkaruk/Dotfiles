@@ -48,21 +48,30 @@ Before preparing a weekly release:
 1. Inspect Git state, previous release, current/booted system paths, and free
    space on the store and build filesystems. Preserve user edits. Never silently
    include unrequested runtime data, discard edits, or run a broad cleanup.
-2. Read current primary release notes for Nix, NixOS, Home Manager, explicitly
+2. Before giving or running an update command, compare the NixOS release branch
+   in `flake.nix` with the latest stable release on the [NixOS website](https://nixos.org/download/).
+   When a newer stable exists, recommend the migration, give the old release's
+   published support deadline, and verify that matching Home Manager and NixVim
+   branches exist. Ask which release to target if the user has not already
+   chosen. Running `nix flake update` only refreshes revisions on the declared
+   branches. If the user already ran it, resolve any open release choice before
+   continuing. State the chosen target in the review, including any deferral.
+3. Read current primary release notes for Nix, NixOS, Home Manager, explicitly
    configured applications, and locally packaged applications. Check both the
    upstream release and what the pinned Nixpkgs revision actually provides.
-3. Identify required migrations, security fixes, renamed/deprecated options,
+4. Identify required migrations, security fixes, renamed/deprecated options,
    native module features that replace custom configuration, and upstream fixes
    that supersede local patches. Verify the pinned source before removing a fix.
-4. Recommend new applications only when they offer a concrete improvement for
+5. Recommend new applications only when they offer a concrete improvement for
    this user's workflow. Explain benefit, overlap with current tools, packaging,
    and behavior changes. Obtain approval before adopting optional applications
    or making broader desktop/service changes.
-5. Update `flake.lock` (this repository uses flakes rather than mutable channels),
-   review its diff, and make required compatibility changes in focused commits.
-   Keep stable NixOS/Home Manager branches aligned. Justify targeted unstable
-   packages and keep shared Fenix following the unstable Nixpkgs input.
-6. Document relevant changes, source links, manual steps, custom package work,
+6. For a migration, change the stable Nixpkgs, Home Manager and NixVim refs in
+   `flake.nix` together before refreshing `flake.lock`. Review the lock diff
+   against the chosen target and make compatibility changes in focused commits.
+   Preserve the state versions and intentional unstable inputs, including the
+   Nixpkgs input that Fenix follows.
+7. Document relevant changes, source links, manual steps, custom package work,
    expected rebuild cost, and reboot-sensitive changes in the release notes.
    If nothing useful changed, report that; a weekly review need not invent work.
 
@@ -93,6 +102,10 @@ to urgent midweek fixes too. Keep dates and detailed changes in the annotation.
 2. Run `./release verify HEAD` to check the committed snapshot, or add `--build`
    to build it as well. It runs the same static checks, source/history secret
    scans, warning checks, and complete flake evaluation in an isolated checkout.
+   Before requesting a full build or creating a tag, run
+   `nix eval --raw .#nixosConfigurations.MS_NixLaptop.config.system.nixos.release`
+   from the clean candidate checkout. Compare its output with the target from
+   the weekly review. If they differ, correct the inputs and verify the new SHA.
 3. Run `./release create --notes <file>` when a release is requested. It selects
    the next version, repeats the gate, fully builds the NixOS system and portable
    Home Manager activation, registers release GC roots, and creates the signed
