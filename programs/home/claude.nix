@@ -28,6 +28,9 @@ let
     "chrome"
   ];
 
+  # Runtime secret, kept outside Git and the Nix store (mode 600).
+  githubTokenFile = "${config.home.homeDirectory}/.secrets/github-mcp-token";
+
   npxServer = args: {
     command = "npx";
     args = [ "-y" ] ++ args;
@@ -55,6 +58,12 @@ in
       url = "https://mcp.figma.com/mcp";
     };
     figma-bridge = npxServer [ "@gethopp/figma-mcp-bridge" ];
+    github = {
+      type = "http";
+      url = "https://api.githubcopilot.com/mcp";
+      # Claude runs this through a shell at connect time.
+      headersHelper = ''printf '{"Authorization":"Bearer %s"}' "$(cat ${githubTokenFile})"'';
+    };
     # Stable shadcn 3.7.0 depends on the insecure pnpm 9 package.
     shadcn = {
       command = lib.getExe pkgs-unstable.shadcn;
