@@ -122,10 +122,9 @@
     keychain = {
       enable = true;
       keys = [ "bos_class_vm" ];
-      # Reuse the SSH agent provided by programs.gnupg.agent.
       extraFlags = [
         "--quiet"
-        "--ssh-allow-gpg"
+        "--immediate"
       ];
     };
   };
