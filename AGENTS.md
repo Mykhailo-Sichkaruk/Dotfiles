@@ -128,7 +128,11 @@ Release state is recorded separately as built, switched, and boot-verified. A
 tag guarantees validated source and successful builds; it does not claim the
 machine has booted that configuration.
 
-- Activate only when requested, using the exact release commit/tag.
+- Weekday changes and hotfix candidates may be evaluated and built locally.
+  Before installing a candidate with `nixos-rebuild boot` or `switch`, create
+  its signed release. When deployment is requested, use `--store-path` with
+  the resolved `dotfiles/releases/<tag>/system` root in the Git common directory.
+  Selecting a known-working generation in GRUB is the recovery path.
 - Inspect system and user failed units and relevant application/service health
   after switching. Kernel, GPU, initrd, bootloader and storage changes need a
   successful reboot before declaring them boot-verified.
@@ -136,6 +140,9 @@ machine has booted that configuration.
   The helper checks the corresponding `/run` system path before recording it.
 - Keep the last boot-verified release available for rollback. Never infer
   runtime success from evaluation, a build, or a generated unit file.
+- Keep the working fallback until its replacement has booted successfully.
+  When cleaning up failed boots, remove the identified system profile
+  generations and regenerate the menu. Preserve the signed tags and release records.
 
 ## Historical secret findings
 
