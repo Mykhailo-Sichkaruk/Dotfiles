@@ -30,6 +30,10 @@
     fsType = "vfat";
   };
 
+  # NVIDIA 620's Xorg driver opens libnvidia-allocator.so.1 by name during PRIME setup.
+  services.displayManager.generic.environment.LD_LIBRARY_PATH =
+    "${config.hardware.nvidia.package.out}/lib";
+
   systemd.services.touchpad-off-at-boot = {
     description = "Turn off the laptop touchpad at boot";
     wantedBy = [ "multi-user.target" ];
