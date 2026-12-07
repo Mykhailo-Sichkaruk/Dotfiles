@@ -141,9 +141,11 @@ class Workflow:
             "--redact", "--no-banner", "--verbose", "--log-opts", options)
 
     def evaluate(self, root):
-        run("nix", "flake", "check", "--no-build", *NIX_FLAGS, cwd=root)
+        # Fenix reads a fetched Rust manifest during evaluation. Let Nix realise
+        # it before flake check --no-build opens the store in read-only mode.
         result = json.loads(run("nix", "eval", "--json", *NIX_FLAGS,
                                 ".#lib.validation", cwd=root, capture=True))
+        run("nix", "flake", "check", "--no-build", *NIX_FLAGS, cwd=root)
         print("Strict system and portable Home Manager evaluation passed.")
         return result
 
