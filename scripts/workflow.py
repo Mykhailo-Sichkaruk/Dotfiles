@@ -165,22 +165,39 @@ class Workflow:
                 # Only the temporary checkout created by this command is removed.
                 run("git", "worktree", "remove", "--force", path, cwd=self.root)
 
-    def verify(self, ref, build=False):
-        commit = git("rev-parse", "--verify", ref + "^{commit}")
+    def verify(self, ref, build=False, release_tag=None):
+        commit = git("rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
         self.scan_history(commit)
         with self.checkout(commit) as source:
             derivations = self.check(source)
             record = {"commit": commit, "checked_at": datetime.now().astimezone().isoformat(),
                       "evaluated": True, "built": False}
             if build:
+                if release_tag is not None:
+                    # The release version is an explicit input to the committed configuration.
+                    label_system = f"""laptop:
+                        let
+                          tagged = laptop.extendModules {{
+                            modules = [ {{ system.nixos.tags = [ {json.dumps(release_tag)} ]; }} ];
+                          }};
+                        in
+                        assert laptop.pkgs.lib.assertMsg (tagged.config.warnings == [ ])
+                          (builtins.concatStringsSep "\\n" tagged.config.warnings);
+                        tagged.config.system.build.toplevel.drvPath
+                    """
+                    derivations["system"] = run(
+                        "nix", "eval", "--raw", *NIX_FLAGS,
+                        ".#nixosConfigurations.MS_NixLaptop", "--apply", label_system,
+                        cwd=source, capture=True,
+                    )
                 flags = ["--no-link", "--json", *NIX_FLAGS]
                 outputs = json.loads(run("nix", "build", *flags,
-                    ".#nixosConfigurations.MS_NixLaptop.config.system.build.toplevel",
-                    ".#homeConfigurations.portable.activationPackage", cwd=source, capture=True))
+                    *(f"{drv}^out" for drv in derivations.values()), cwd=source, capture=True))
                 paths = {item["drvPath"]: item["outputs"]["out"] for item in outputs}
                 record.update(built=True, system=paths[derivations["system"]],
                               portable=paths[derivations["portable"]])
-            atomic_json(self.state / "proofs" / f"{commit}.json", record)
+            if release_tag is None:
+                atomic_json(self.state / "proofs" / f"{commit}.json", record)
             return record
 
     def version(self):
@@ -207,7 +224,7 @@ class Workflow:
         if record["commit"] != commit or not record.get("built") or not record.get("evaluated"):
             raise RuntimeError(f"Release {tag} has no successful build proof for {commit}.")
 
-    def create(self, notes, tag=None):
+    def create(self, notes, tag=None, ref="HEAD"):
         if git("status", "--porcelain", "--untracked-files=normal"):
             raise RuntimeError("Commit the complete candidate before creating a release.")
         tag = tag or self.version()
@@ -217,21 +234,32 @@ class Workflow:
         notes = Path(notes).read_text().strip()
         if not notes:
             raise RuntimeError("Release notes must describe the upstream review and changes.")
-        record = self.verify("HEAD", build=True)
+        record = self.verify(ref, build=True, release_tag=tag)
+        label = (Path(record["system"]) / "nixos-version").read_text()
+        if not label.startswith(tag + "-"):
+            raise RuntimeError(f"Expected the system's GRUB label to start with {tag}-; got {label}.")
         record.update(tag=tag, switched=False, boot_verified=False)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        # These are separate registered GC roots; tags themselves retain no paths.
-        for kind in ["system", "portable"]:
-            run("nix-store", "--add-root", path.parent / kind, "--indirect", "--realise", record[kind])
-        atomic_json(path, record)
         annotation = (f"{tag}\n\n{notes}\n\nCommit: {record['commit']}\n"
+                      f"NixOS label: {label}\n"
                       f"System: {record['system']}\nPortable: {record['portable']}\n"
                       "Validation: static checks, strict evaluation, full builds\n"
                       "Deployment: recorded separately; no automatic switch or reboot\n")
-        with tempfile.NamedTemporaryFile(mode="w") as body:
-            body.write(annotation)
-            body.flush()
-            run("git", "tag", "-s", tag, record["commit"], "--file", body.name, cwd=self.root)
+        path.parent.mkdir(parents=True)
+        try:
+            # The reference hook needs build evidence when Git creates the tag.
+            for kind in ["system", "portable"]:
+                run("nix-store", "--add-root", path.parent / kind, "--indirect", "--realise", record[kind])
+            atomic_json(path, record)
+            with tempfile.NamedTemporaryFile(mode="w") as body:
+                body.write(annotation)
+                body.flush()
+                run("git", "tag", "-s", tag, record["commit"], "--file", body.name, cwd=self.root)
+        except (OSError, subprocess.CalledProcessError, KeyboardInterrupt):
+            if not git("tag", "--list", tag):
+                for pending in [path, path.parent / "system", path.parent / "portable"]:
+                    pending.unlink(missing_ok=True)
+                path.parent.rmdir()
+            raise
         self.prune_roots()
         print(f"Created local release {tag}; nothing was pushed or activated.")
 
@@ -310,6 +338,7 @@ def main():
     create = commands.add_parser("create")
     create.add_argument("--notes", required=True)
     create.add_argument("--version")
+    create.add_argument("--ref", default="HEAD", help="committed snapshot to release (default: HEAD)")
     commands.add_parser("next-version")
     commands.add_parser("status")
     deployment = commands.add_parser("record")
@@ -345,7 +374,7 @@ def main():
     elif args.command == "verify":
         print(json.dumps(workflow.verify(args.ref, args.build), indent=2))
     elif args.command == "create":
-        workflow.create(args.notes, args.version)
+        workflow.create(args.notes, args.version, args.ref)
     elif args.command == "next-version":
         print(workflow.version())
     elif args.command == "record":

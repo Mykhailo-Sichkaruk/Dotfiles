@@ -116,6 +116,12 @@ snapshot, fully builds NixOS and portable Home Manager, and creates a signed
 annotated tag only after success. Existing release tags cannot be replaced or
 deleted through the local hooks. No command pushes, switches, or reboots.
 
+The release helper uses the selected tag as a NixOS build input. The tag
+appears in GRUB under **NixOS - All configurations**. To release an existing
+commit, pass `./release create --ref <commit-or-tag> --notes <file>`.
+Deploy the system from that release's recorded store path to get the same label
+and build that the signed tag identifies.
+
 Build records and GC roots live under `.git/dotfiles`. Roots retain the newest
 two releases, the last boot-verified release, and active/booted releases. Git
 tags alone do not retain store outputs. To build a candidate without tagging,
