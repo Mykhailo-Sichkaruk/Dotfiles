@@ -29,6 +29,11 @@
   },
   "language": "English",
   "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "xhigh"
+    }
+  },
   "tui": "default",
   "skipDangerousModePermissionPrompt": true,
   "editorMode": "vim",
