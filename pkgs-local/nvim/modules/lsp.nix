@@ -36,7 +36,7 @@
       capabilities = require("cmp_nvim_lsp").default_capabilities(capabilities)
     '';
     onAttach = ''
-      if client.name == "ts_ls" or client.name == "tsgo" then
+      if client.name == "ts_ls" or client.name == "tsc" then
         client.server_capabilities.documentFormattingProvider = false
       end
 
@@ -134,7 +134,7 @@
         ];
       };
 
-      tsgo = {
+      tsc = {
         enable = true;
         package = pkgs-unstable.typescript;
         cmd = [
@@ -142,7 +142,7 @@
           "--lsp"
           "--stdio"
         ];
-        settings.typescript.inlayHints = {
+        settings."js/ts".inlayHints = {
           variableTypes.enabled = false;
           parameterTypes.enabled = false;
           propertyDeclarationTypes.enabled = false;
