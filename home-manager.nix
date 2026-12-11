@@ -51,7 +51,6 @@
       bubblewrap
       # viber
       # calibre
-      vscode
       playerctl
       obsidian
       yt-dlp
