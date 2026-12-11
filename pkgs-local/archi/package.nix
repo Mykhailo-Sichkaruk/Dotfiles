@@ -16,14 +16,21 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "Archi";
-  version = "5.10.0";
+  version = "5.12.1";
 
+  # Upstream publishes only the current release: archi.io deletes the previous
+  # GitHub release and tag, and archimatetool.com serves only the current
+  # version. A 404 here means a newer Archi is out. Bump to it, check the hash
+  # against the GitHub asset's sha256 digest, and rebuild jArchi against it.
   src =
     {
       "x86_64-linux" = fetchurl {
-        # Upstream uses the release tag "5.10" for version 5.10.0.
-        url = "https://github.com/archimatetool/archi.io/releases/download/5.10/Archi-Linux64-${finalAttrs.version}.tgz";
-        hash = "sha256-+UIkVaAKIvU0DcKGks6v4K1yDIzeg56q+w+rHOpXKH8=";
+        urls = [
+          # Release tags do not follow the version (5.10, 5_12, 5_12_1).
+          "https://github.com/archimatetool/archi.io/releases/download/5_12_1/Archi-Linux64-${finalAttrs.version}.tgz"
+          "https://www.archimatetool.com/downloads/archi/${finalAttrs.version}/Archi-Linux64-${finalAttrs.version}.tgz"
+        ];
+        hash = "sha256-k2QmRLjqXUCPwps9uIeMwkVluO6S3f/LMHaNwMIq+xY=";
       };
     }
     .${stdenv.hostPlatform.system} or (throw "Unsupported system: ${stdenv.hostPlatform.system}");
