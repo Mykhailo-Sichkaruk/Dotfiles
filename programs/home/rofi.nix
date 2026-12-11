@@ -11,6 +11,10 @@ _:
       # one app instead of the login session that i3 runs in.
       run-command = "app2unit -- {cmd}";
       run-shell-command = "app2unit -- {terminal} -e {cmd}";
+      # Rofi 2 launches drun entries through GIO by default. GIO ignores both
+      # commands above and picks its own terminal for Terminal=true entries
+      # (xterm here, since alacritty is not on its list).
+      drun.gio-launch = false;
     };
   };
 
