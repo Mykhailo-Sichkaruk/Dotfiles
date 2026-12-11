@@ -28,7 +28,7 @@
   ];
 
   my.apps = {
-    archi.enable = false;
+    archi.enable = true;
     comfyui.enable = false;
     pear = {
       enable = true;
