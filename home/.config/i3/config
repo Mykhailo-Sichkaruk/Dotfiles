@@ -32,7 +32,6 @@ font pango: FiraCode Nerd Font Mono, FontAwesome6 8
 # screen before suspend. Use loginctl lock-session to lock your screen.
 exec --no-startup-id xautolock -time 10 -locker $i3lockwall -detectsleep
 
-exec --no-startup-id offlineimap 
 exec --no-startup-id $run sxhkd
 
 # Use pactl to adjust volume in PulseAudio.
