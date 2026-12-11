@@ -47,6 +47,16 @@ _:
         ManagedOOMMemoryPressureLimit = "96%";
       };
     };
+    # systemd-oomd kills whole leaf cgroups. The logind session scope holds
+    # i3, so killing it logs out. Pick it only when no other candidate is left.
+    # oomd honors this because session scopes are owned by root.
+    units."session-.scope" = {
+      overrideStrategy = "asDropin";
+      text = ''
+        [Scope]
+        ManagedOOMPreference=avoid
+      '';
+    };
     coredump.enable = false;
   };
   services.sysstat = {
