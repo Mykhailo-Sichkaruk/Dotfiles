@@ -1,5 +1,11 @@
-_:
+{ lib, ... }:
 
+let
+  # Memory pressure (share of time tasks stall on memory) above which
+  # systemd-oomd kills the worst user cgroup. The NixOS module default of 80%
+  # only acts after a long freeze; Fedora uses 50% for user sessions.
+  userMemoryPressureLimit = "50%";
+in
 {
   boot = {
     kernel.sysctl = {
@@ -42,6 +48,7 @@ _:
     };
     slices = {
       "-".sliceConfig.ManagedOOMSwap = "kill";
+      user.sliceConfig.ManagedOOMMemoryPressureLimit = userMemoryPressureLimit;
       machine.sliceConfig = {
         ManagedOOMMemoryPressure = "kill";
         ManagedOOMMemoryPressureLimit = "96%";
@@ -57,6 +64,13 @@ _:
         ManagedOOMPreference=avoid
       '';
     };
+    # Replaces the oomd module's drop-in for every user-manager slice (fixed
+    # at 80%) so app.slice and the other user slices share the limit above.
+    user.units."slice".text = lib.mkForce ''
+      [Slice]
+      ManagedOOMMemoryPressure=kill
+      ManagedOOMMemoryPressureLimit=${userMemoryPressureLimit}
+    '';
     coredump.enable = false;
   };
   services.sysstat = {
