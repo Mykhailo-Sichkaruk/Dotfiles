@@ -70,6 +70,7 @@
       keepassxc
       openvpn3
       i3lock
+      xautolock
       app2unit
       sxhkd
       smem

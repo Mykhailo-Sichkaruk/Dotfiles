@@ -30,7 +30,7 @@ font pango: FiraCode Nerd Font Mono, FontAwesome6 8
 
 # xss-lock grabs a logind suspend inhibit lock and will use i3lock to lock the
 # screen before suspend. Use loginctl lock-session to lock your screen.
-exec --no-startup-id xautolock -time 10 -locker $i3lockwall -detectsleep
+exec --no-startup-id xautolock -time 10 -locker "$i3lockwall" -detectsleep
 
 exec --no-startup-id $run sxhkd
 
