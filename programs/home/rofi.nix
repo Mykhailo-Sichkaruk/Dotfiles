@@ -7,6 +7,10 @@ _:
     settings = {
       terminal = "alacritty";
       show-icons = true;
+      # Give each launched app its own systemd scope, so systemd-oomd can kill
+      # one app instead of the login session that i3 runs in.
+      run-command = "app2unit -- {cmd}";
+      run-shell-command = "app2unit -- {terminal} -e {cmd}";
     };
   };
 
