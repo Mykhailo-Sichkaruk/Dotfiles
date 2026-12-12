@@ -141,10 +141,6 @@ The helper checks `/run/current-system` or `/run/booted-system` against the
 recorded build before accepting those states. See [AGENTS.md](AGENTS.md) for
 upstream review, layering, deployment and recovery requirements.
 
-The optional ComfyUI package has a guarded Linux override in
-`pkgs-local/comfyui/upstream.nix` for an upstream deprecated platform lookup.
-Review or remove it when updating that input; it leaves upstream's dependency
-pins and other package settings intact.
 
 New imports must be visible to the Git-backed flake. Track new files before
 evaluating, or deliberately evaluate a filtered snapshot. An unrestricted

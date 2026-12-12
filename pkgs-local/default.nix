@@ -20,9 +20,7 @@ rec {
   };
 
   comfyui = pkgs.callPackage ./comfyui/package.nix {
-    comfyuiPackage = pkgs.callPackage ./comfyui/upstream.nix {
-      inherit comfyui-nix system;
-    };
+    comfyuiPackage = comfyui-nix.packages.${system}.cuda;
   };
 
   archi = pkgs.callPackage ./archi/package.nix {
