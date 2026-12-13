@@ -37,23 +37,24 @@ No model is needed on the worker. The friend's client sends its model tensors;
 ## Run manually
 
 ```sh
-nix run path:"$PWD/experiments/llama-cpp-rpc"
+LLAMA_RPC_LISTEN_ADDRESS="$WORKER_IP" nix run path:"$PWD/experiments/llama-cpp-rpc"
 ```
 
 The default app and `#worker` both run:
 
 ```text
-ggml-rpc-server -H 192.168.196.82 -p 50052 -d Vulkan0 -c
+ggml-rpc-server -H 192.0.2.10 -p 50052 -d Vulkan0 -c
 ```
 
-`worker-settings.nix` contains the shared settings:
+`worker-settings.nix` contains example settings for module evaluation. Use your
+local addresses and interface for deployment. The table shows example values.
 
 | Setting | Value |
 | --- | --- |
-| ZeroTier network | `9f77fc393eb4037d` (already joined by this host) |
-| Worker address | `192.168.196.82:50052` |
-| ZeroTier interface | `ztuzeuqosd` |
-| Friend's allowed address | `192.168.196.209` |
+| ZeroTier network | Your private network |
+| Worker address | `192.0.2.10:50052` |
+| ZeroTier interface | `ztexample0` |
+| Friend's allowed address | `192.0.2.20` |
 | Automatic boot startup | Disabled |
 
 The manual app does not change the firewall or enforce the peer allowlist
@@ -70,23 +71,15 @@ for custom commands; those apps do not impose the worker's NVIDIA-only settings.
 
 ## NixOS service and firewall
 
-The flake exports `nixosModules.default`. For this local checkout, import the
-module directly. To migrate the existing setup, **replace** the old
-`./experiments/distributed-llama/nixos-module.nix` import with:
+The standalone flake exports `nixosModules.default`. This configuration uses
+the example addresses for evaluation:
 
 ```nix
-./experiments/llama-cpp-rpc/nixos-module.nix
+my.services.llamaCppRpc = (import ./worker-settings.nix) // { enable = true; };
 ```
 
-Replace the old `my.services.distributedLlamaWorker` settings block with:
-
-```nix
-my.services.llamaCppRpc =
-  (import ./experiments/llama-cpp-rpc/worker-settings.nix)
-  // { enable = true; };
-```
-
-Keep the existing ZeroTier and NVIDIA driver configuration. The new module
+The module renders these address options into Nix store artifacts. Use the
+manual worker command when the addresses must stay runtime-only. The module
 defines these protections:
 
 - Bind only the worker's ZeroTier IPv4 address.
@@ -132,7 +125,7 @@ llama.cpp b9190 has RPC v4 and cannot communicate with this v8 worker.
 On the friend, with an appropriate GGUF model already downloaded:
 
 ```sh
-llama-cli -m /path/to/model.gguf --rpc 192.168.196.82:50052 -ngl 99
+llama-cli -m /path/to/model.gguf --rpc 192.0.2.10:50052 -ngl 99
 ```
 
 The client controls placement across its local devices and remote RPC devices.

@@ -69,14 +69,6 @@ _:
     };
     networkmanager.enable = false;
     extraHosts = "";
-    # Thesis stack (~/workspace/school/diploma/stack): its Traefik listens on a
-    # second loopback address because the work proxy holds 127.0.0.1:80.
-    hosts."127.0.0.2" = [
-      "dash.thesis"
-      "library.thesis"
-      "traefik.thesis"
-      "learn.thesis"
-    ];
     nameservers = [
       "1.1.1.1"
       "8.8.8.8"
@@ -105,25 +97,14 @@ _:
       allowedUDPPorts = [
         80
         443
-        3000
-        8199
       ];
-      allowedTCPPorts = [
-        80
-        443
-        3000
-        8199
-      ];
+      allowedTCPPorts = [ 443 ];
     };
   };
 
   systemd.network.wait-online.enable = false;
   services.zerotierone = {
     enable = true;
-    joinNetworks = [
-      "65228d8d6d070ea3"
-      "9f77fc393eb4037d"
-    ];
     port = 9993;
   };
   services.openvpn.servers.stubaVPN = {

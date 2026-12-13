@@ -15,7 +15,7 @@
         name = "llama-cpp-rpc-worker";
         text = ''
           if (( $# != 0 )); then
-            echo "This worker uses worker-settings.nix; use the rpc-server app for custom arguments." >&2
+            echo "Set LLAMA_RPC_LISTEN_ADDRESS; use the rpc-server app for custom arguments." >&2
             exit 2
           fi
           if [[ ! -r ${lib.escapeShellArg nvidiaIcd} ]]; then
@@ -24,17 +24,9 @@
           fi
           export VK_DRIVER_FILES=${lib.escapeShellArg nvidiaIcd}
           export GGML_RPC_NO_RDMA=1
-          exec ${rpc}/bin/ggml-rpc-server ${
-            lib.escapeShellArgs [
-              "-H"
-              settings.listenAddress
-              "-p"
-              (toString settings.port)
-              "-d"
-              "Vulkan0"
-              "-c"
-            ]
-          }
+          exec ${rpc}/bin/ggml-rpc-server \
+            -H "''${LLAMA_RPC_LISTEN_ADDRESS:?set the worker's ZeroTier address}" \
+            -p "''${LLAMA_RPC_PORT:-${toString settings.port}}" -d Vulkan0 -c
         '';
       };
       devices = pkgs.writeShellApplication {

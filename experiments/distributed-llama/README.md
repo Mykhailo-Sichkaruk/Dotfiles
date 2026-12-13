@@ -8,11 +8,10 @@ change the live firewall.
 
 | Role | ZeroTier address | Responsibility |
 | --- | --- | --- |
-| Friend: root/coordinator | `192.168.196.209` | Downloads model/tokenizer, computes its own slice, coordinates inference |
-| This laptop: GPU worker | `192.168.196.82:9999` | Receives a model slice into memory and computes it on the RTX 3050 Ti |
+| Friend: root/coordinator | `192.0.2.20` | Downloads model/tokenizer, computes its own slice, coordinates inference |
+| This laptop: GPU worker | `192.0.2.10:9999` | Receives a model slice into memory and computes it on the RTX 3050 Ti |
 
-Shared network: `9f77fc393eb4037d`. The laptop currently has address
-`192.168.196.82/24` on interface `ztuzeuqosd`; recheck these before activation.
+The table uses example addresses. Supply the actual network settings locally before activation.
 Both devices must be authorized members of this ZeroTier network.
 
 This is tensor-parallel inference: the root also computes. It is not an API
@@ -63,9 +62,10 @@ VK_DRIVER_FILES=/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json \
   "$worker_package/bin/dllama-vulkan-test"
 ```
 
-## Optional NixOS integration
+## Standalone NixOS module example
 
-When ready, add this to `nixos.nix` (the experiment has not done so):
+The standalone flake exports `nixosModules.default`. This evaluation example
+uses documentation addresses.
 
 ```nix
 imports = [
@@ -76,21 +76,17 @@ imports = [
 my.services.distributedLlamaWorker = {
   enable = true;
   autoStart = false;
-  listenAddress = "192.168.196.82";
-  peerAddress = "192.168.196.209";
-  zeroTierInterface = "ztuzeuqosd";
+  listenAddress = "192.0.2.10";
+  peerAddress = "192.0.2.20";
+  zeroTierInterface = "ztexample0";
   port = 9999;
 };
 ```
 
-The existing ZeroTier service already joins the requested network. The existing
-NVIDIA driver and `hardware.graphics.enable` provide Vulkan; this module does
-not change GPU drivers or PRIME settings.
-
-Before evaluating the Git-backed main flake, track the experiment files with
-`git add experiments/distributed-llama`. Review the import and settings, then
-build/rebuild using the normal laptop workflow. No rebuild or activation has
-been performed as part of preparing this experiment.
+The ZeroTier client joins the private network using local runtime state. The
+module renders the address options into its unit and firewall artifacts in
+the Nix store. Use the manual worker command when those addresses must stay
+runtime-only. The NVIDIA driver and `hardware.graphics.enable` provide Vulkan.
 
 With `autoStart = false`, the unit is installed but has no boot target. After
 activation, start and stop it explicitly:
@@ -109,7 +105,7 @@ assigned the bind address, the service retries every ten seconds.
 The command is fixed to worker mode:
 
 ```text
-dllama worker --host 192.168.196.82 --port 9999 --nthreads 1 --gpu-index 0 --net-turbo 0
+dllama worker --host 192.0.2.10 --port 9999 --nthreads 1 --gpu-index 0 --net-turbo 0
 ```
 
 The unit sets `VK_DRIVER_FILES` to the NVIDIA ICD. This filters out both AMD
@@ -131,8 +127,8 @@ Upstream's worker protocol is raw IPv4 TCP without a login or TLS layer. The
 ZeroTier network provides the transport protection. Membership alone would
 allow other network members to attempt connections, so the module additionally:
 
-1. Binds only `192.168.196.82`, rather than all addresses.
-2. Accepts the worker port only on `ztuzeuqosd` from `192.168.196.209/32`.
+1. Binds only `192.0.2.10`, rather than all addresses.
+2. Accepts the worker port only on `ztexample0` from `192.0.2.20/32`.
 3. Drops other traffic to this address/port before broader firewall allowances.
 4. Restricts the service's IP traffic to the friend using systemd's
    `IPAddressDeny`/`IPAddressAllow` control, in addition to the firewall.
@@ -164,7 +160,7 @@ python3 launch.py qwen3_0.6b_q40 -skip-run -skip-script
   --tokenizer models/qwen3_0.6b_q40/dllama_tokenizer_qwen3_0.6b_q40.t \
   --buffer-float-type q80 \
   --prompt 'Hello' --steps 16 --max-seq-len 512 --nthreads 4 \
-  --workers 192.168.196.82:9999
+  --workers 192.0.2.10:9999
 ```
 
 This example allows a CPU root with a GPU worker; the friend can instead build

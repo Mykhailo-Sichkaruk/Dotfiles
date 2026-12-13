@@ -26,9 +26,9 @@
         };
       workerSettings = {
         enable = true;
-        listenAddress = "192.168.196.82";
-        peerAddress = "192.168.196.209";
-        zeroTierInterface = "ztuzeuqosd";
+        listenAddress = "192.0.2.10";
+        peerAddress = "192.0.2.20";
+        zeroTierInterface = "ztexample0";
       };
       enabled = (evaluate workerSettings).config;
       disabled = (evaluate { }).config;
@@ -63,7 +63,7 @@
           == "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.json";
         assert nixpkgs.lib.hasInfix "--nthreads 1 --gpu-index 0"
           enabled.systemd.services.distributed-llama-worker.serviceConfig.ExecStart;
-        assert nixpkgs.lib.hasInfix "-i ztuzeuqosd -s 192.168.196.209/32 -d 192.168.196.82/32"
+        assert nixpkgs.lib.hasInfix "-i ztexample0 -s 192.0.2.20/32 -d 192.0.2.10/32"
           enabled.networking.firewall.extraCommands;
         pkgs.runCommand "distributed-llama-module-check" { } ''
           touch "$out"

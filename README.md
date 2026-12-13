@@ -25,6 +25,56 @@ port are defined in `modules/nixos/shared-settings.nix`. Home Manager reads
 system settings through `osConfig`. Independent experimental flakes retain
 their own pins, including protocol-sensitive llama workers.
 
+## Private web sharing
+
+The host provides ZeroTier, local DNS, Traefik, and a route registration command.
+Keep the machine profile in a root-owned `/etc/private-link/config.json` with
+mode `0600`. The JSON fields are `networks` (an array of network IDs),
+`interface` (the phone-facing ZeroTier interface), `laptopAddress`, and
+`phoneAddress` (both fixed overlay IPv4 addresses). Optional `peerTcpPorts`
+allows direct TCP access from the phone for existing services. Optional `hosts`
+maps existing local names to loopback IPv4 addresses. ZeroTier retains its
+identity and member state in its own state directory.
+
+DNS uses two static rules. Names under `laptop.home.arpa` resolve to the laptop,
+and `phone.home.arpa` resolves to the phone. On the phone, point the ZeroTier
+network's Custom DNS at the laptop's overlay address. Android may use that
+resolver for ordinary lookups too while the VPN is active.
+
+An app starts on loopback and passes a private JSON profile to the publisher.
+Here is an example profile to keep outside the checkout.
+
+```json
+{
+  "alias": "example",
+  "port": 4123,
+  "checkPath": "/health",
+  "expect": "example-service-ready"
+}
+```
+
+The marker must appear in a successful response and identify the intended app.
+Optional `address` selects another IPv4 loopback address. Optional `upstreamHost`
+sets the backend Host header for apps that require a specific value.
+
+```sh
+private-link list
+private-link share ~/.config/example/share.json -- ./start-server
+# For an already running backend, omit the command and keep the share open.
+private-link share ~/.config/example/share.json
+```
+
+The helper reserves the hostname, checks the loopback backend, and verifies
+the response through Traefik. It prints the URL when the route passes. The
+broker owns the watched files under `/run/private-link/routes` and releases
+the claim when the publisher disconnects. New app routes need no NixOS rebuild.
+The web gateway serves HTTP over the ZeroTier connection. Its firewall permits
+the configured phone address on the configured overlay interface.
+
+The host provides ADB tools and standard USB device access. Start ADB when
+needed and reuse the signed-in user's existing pairing. Android's Wireless
+debugging toggle controls whether the phone accepts Wi-Fi debugging sessions.
+
 ## Local checks
 
 Everything runs locally. There is no CI or repository test suite at this stage.

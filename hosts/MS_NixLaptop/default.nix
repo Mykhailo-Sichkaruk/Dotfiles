@@ -19,13 +19,13 @@
     ./displays.nix
     ../../programs/system/nix.nix
     ../../programs/system/networking.nix
+    ../../programs/system/private-link.nix
     ../../programs/system/desktop.nix
     ../../programs/system/tuning.nix
     ../../programs/system/tlp.nix
     ../../programs/system/headphones-only.nix
     ../../programs/system/jscpd-tei.nix
     ../../programs/system/netdata.nix
-    ../../experiments/distributed-llama/nixos-module.nix
   ];
 
   home-manager = {
@@ -36,14 +36,6 @@
   };
 
   my.services.jscpdTei.enable = true;
-  my.services.distributedLlamaWorker = {
-    enable = false;
-    autoStart = false;
-    listenAddress = "192.168.196.82";
-    peerAddress = "192.168.196.209";
-    zeroTierInterface = "ztuzeuqosd";
-    port = 9999;
-  };
 
   time.timeZone = "Europe/Bratislava";
   i18n.defaultLocale = "en_US.UTF-8";

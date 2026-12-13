@@ -16,6 +16,9 @@ a new request. Nix builds may still execute their packages' normal build checks.
   local signed tag after its checks and builds pass.
 - Keep credentials out of Git and generated Nix store files. Reference runtime
   secret files. Redact scanner reports and never repeat credential values.
+- Register private web routes with `private-link share` from the app's own
+  dev shell or launcher. Use a private local profile and verify the app-specific
+  response before reporting an active route. See [private web sharing](README.md#private-web-sharing).
 
 ## Weekday changes
 

@@ -1,8 +1,8 @@
 {
-  # ZeroTier network 9f77fc393eb4037d; adjust these if managed addresses change.
-  listenAddress = "192.168.196.82";
-  peerAddress = "192.168.196.209";
-  zeroTierInterface = "ztuzeuqosd";
+  # Example bindings for the module evaluation fixture.
+  listenAddress = "192.0.2.10";
+  peerAddress = "192.0.2.20";
+  zeroTierInterface = "ztexample0";
   port = 50052;
   autoStart = false;
 }
