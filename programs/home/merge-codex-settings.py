@@ -26,6 +26,8 @@ def merge_settings(source, target):
     if target.is_symlink() and not target.exists():
         raise FileNotFoundError(f"Refusing to replace a dangling config symlink: {target}")
     settings = tomlkit.parse(original)
+    # Nix owns the full server list and each server's transport settings.
+    settings.pop("mcp_servers", None)
     merge_table(settings, updates)
     result = tomlkit.dumps(settings)
     if result == original and not target.is_symlink():

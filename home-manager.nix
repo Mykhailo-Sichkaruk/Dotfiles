@@ -100,7 +100,34 @@
     codex = {
       enable = true;
       package = pkgs-unstable.codex;
-      settings.features.daemon_auto_start = true;
+      settings = {
+        features.daemon_auto_start = true;
+        model_reasoning_effort = "high";
+        personality = "pragmatic";
+        tui = {
+          fullscreen_transcript = true;
+          vim_mode_default = true;
+          session_picker_view = "dense";
+          status_line = [
+            "model-with-reasoning"
+            "context-remaining"
+            "project-root"
+            "git-branch"
+            "five-hour-limit"
+            "weekly-limit"
+            "context-window-size"
+            "used-tokens"
+            "thread-title"
+          ];
+          keymap.global = {
+            select_transcript = [
+              "ctrl-o"
+              "leader ["
+            ];
+            copy = "ctrl-alt-o";
+          };
+        };
+      };
     };
     yarn.enable = true;
     anki = {
