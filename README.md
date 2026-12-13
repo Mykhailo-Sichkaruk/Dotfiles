@@ -65,7 +65,8 @@ private-link share ~/.config/example/share.json
 ```
 
 The helper reserves the hostname, checks the loopback backend, and verifies
-the response through Traefik. It prints the URL when the route passes. The
+both the new route and the app response through Traefik. It prints the URL
+when the route passes. The
 broker owns the watched files under `/run/private-link/routes` and releases
 the claim when the publisher disconnects. New app routes need no NixOS rebuild.
 The web gateway serves HTTP over the ZeroTier connection. Its firewall permits

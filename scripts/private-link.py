@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import select
 import signal
 import socket
@@ -15,6 +16,9 @@ import sys
 import threading
 import time
 from urllib.parse import urlsplit
+
+
+ROUTE_HEADER = "X-Private-Link-Route"
 
 
 def receive(stream):
@@ -36,6 +40,7 @@ class Route:
             raise ValueError("choose a lowercase DNS label as the alias")
         self.host = f"{alias}.laptop.{zone}"
         self.name = f"share-{alias}"
+        self.registration = secrets.token_hex(16)
         self.address = str(ipaddress.IPv4Address(spec.get("address", "127.0.0.1")))
         if not ipaddress.IPv4Address(self.address).is_loopback:
             raise ValueError("the upstream must use an IPv4 loopback address")
@@ -61,6 +66,8 @@ class Route:
         try:
             connection.request("GET", self.path, headers={"Host": host})
             response = connection.getresponse()
+            if gateway and response.getheader(ROUTE_HEADER) != self.registration:
+                return False
             return 200 <= response.status < 300 and self.expected in response.read(2**20)
         except (OSError, http.client.HTTPException):
             return False
@@ -74,10 +81,12 @@ class Route:
             f'rule = "Host(`{self.host}`)"\n'
             'entryPoints = ["private-web"]\n'
             f'service = "{name}"\n'
+            f'middlewares = ["{name}"]\n'
+            f"[http.middlewares.{name}.headers.customResponseHeaders]\n"
+            f'{ROUTE_HEADER} = "{self.registration}"\n'
         )
         if self.upstream_host:
             config += (
-                f'middlewares = ["{name}"]\n'
                 f"[http.middlewares.{name}.headers.customRequestHeaders]\n"
                 f'Host = "{self.upstream_host}"\n'
             )
