@@ -1,7 +1,7 @@
 {
   config,
   lib,
-  pkgs-unstable,
+  pkgs,
   ...
 }:
 
@@ -64,9 +64,8 @@ in
       # Claude runs this through a shell at connect time.
       headersHelper = ''printf '{"Authorization":"Bearer %s"}' "$(cat ${githubTokenFile})"'';
     };
-    # Stable shadcn 3.7.0 depends on the insecure pnpm 9 package.
     shadcn = {
-      command = lib.getExe pkgs-unstable.shadcn;
+      command = lib.getExe pkgs.shadcn;
       args = [ "mcp" ];
     };
     tauri = npxServer [ "@hypothesi/tauri-mcp-server" ];
