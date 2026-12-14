@@ -1,5 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/newDot/Dotfiles/programs/home/claude-focus"
+  },
   "attribution": {
     "sessionUrl": false
   },
@@ -34,7 +37,7 @@
       "effortLevel": "xhigh"
     }
   },
-  "tui": "default",
+  "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "editorMode": "vim",
   "verbose": false,

@@ -66,6 +66,13 @@ _:
       key = "C"
       mods = "Control|Shift"
 
+      # Forward Ctrl+Shift+O distinctly from Ctrl+O to fullscreen TUIs.
+      [[keyboard.bindings]]
+      chars = "\u001B[111;6u"
+      key = "O"
+      mode = "Alt|~Vi|~Search"
+      mods = "Control|Shift"
+
       [[keyboard.bindings]]
       action = "Quit"
       key = "Q"

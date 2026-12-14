@@ -1,0 +1,5 @@
+{
+  "name": "focus-key",
+  "version": "0.1.0",
+  "description": "Toggle Claude Code Focus view with Ctrl+O."
+}
