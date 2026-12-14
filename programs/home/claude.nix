@@ -42,9 +42,8 @@ in
     ++ map (linkInto ".claude-uniit" personalClaude) fromPersonal
   );
 
-  # Claude-only servers. Home Manager bundles them into the wrapped `claude`
-  # binary as the `claude-code-home-manager` plugin, so every config dir gets
-  # them. Servers shared with other clients belong in `programs.mcp.servers`.
+  # Both profiles share Home Manager's plugin through the skills directory.
+  # Servers shared with other clients belong in `programs.mcp.servers`.
   programs.claude-code.mcpServers = {
     dbeaver = npxServer [ "dbeaver-mcp-server@latest" ] // {
       env = {

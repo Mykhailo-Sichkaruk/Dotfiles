@@ -8,6 +8,7 @@
 }:
 
 let
+  archiEnabled = config.my.apps.archi.enable;
   client = osConfig.my.services.jscpdTei.client;
   python = pkgs.python3.withPackages (ps: [ ps.tomlkit ]);
   codexConfig = config.home.file.".codex/config.toml";
@@ -23,26 +24,31 @@ in
     programs = {
       mcp = {
         enable = true;
-        # Attaches to the running Chrome instead of launching a new profile.
-        servers.chrome-devtools = {
-          command = "npx";
-          args = [
-            "-y"
-            "chrome-devtools-mcp@latest"
-            "--autoConnect"
-          ];
-        };
-        servers.jscpd = {
-          command = lib.getExe localPackages.jscpd;
-          args = [
-            "--mcp"
-            "--semantic"
-            "--semantic-url"
-            client.url
-            "--semantic-model"
-            client.model
-            "."
-          ];
+        servers = {
+          archi = lib.mkIf archiEnabled {
+            url = osConfig.my.apps.archiMcp.url;
+          };
+          # Attaches to the running Chrome instead of launching a new profile.
+          chrome-devtools = {
+            command = "npx";
+            args = [
+              "-y"
+              "chrome-devtools-mcp@latest"
+              "--autoConnect"
+            ];
+          };
+          jscpd = {
+            command = lib.getExe localPackages.jscpd;
+            args = [
+              "--mcp"
+              "--semantic"
+              "--semantic-url"
+              client.url
+              "--semantic-model"
+              client.model
+              "."
+            ];
+          };
         };
       };
       claude-code.enableMcpIntegration = true;
@@ -54,9 +60,9 @@ in
             inherit (config.programs.mcp.servers.jscpd) command args;
             startup_timeout_sec = 120.0;
           };
-          archi = {
-            url = osConfig.my.apps.archiMcp.url;
-            enabled = config.my.apps.archi.enable;
+          archi = lib.mkIf archiEnabled {
+            inherit (config.programs.mcp.servers.archi) url;
+            enabled = true;
             tools =
               lib.genAttrs
                 [
