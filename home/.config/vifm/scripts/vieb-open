@@ -1,0 +1,11 @@
+#!/usr/bin/env -S fish --no-config
+
+# Vieb 12.12.1 drops positional URLs forwarded to an existing window.
+# Encode each absolute path before inserting it into a Vieb command.
+set -l urls file://(string escape --style=url -- $argv)
+while set -q urls[1]
+    # --execute fails when Vieb isn't running. Start it with all remaining files.
+    vieb --execute-dur=500 --execute="tabnew $urls[1]"
+    or exec setsid -f vieb $urls </dev/null >/dev/null 2>&1
+    set -e urls[1]
+end
