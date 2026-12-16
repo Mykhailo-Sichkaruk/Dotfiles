@@ -1,8 +1,15 @@
 { pkgs, ... }:
 
 let
+  openInVieb = pkgs.writeShellScript "newsboat-open-in-vieb" ''
+    # Vieb 12.12.1 drops positional URLs forwarded to an existing window.
+    # Escape quotes for :tabnew without re-encoding the rest of the URL.
+    url="''${1//\'/%27}"
+    url="''${url//\"/%22}"
+    vieb --execute-dur=500 --execute="tabnew $url" || exec vieb "$1"
+  '';
   openBrowser = pkgs.writeShellScriptBin "newsboat-open-browser" ''
-    ${pkgs.util-linux}/bin/setsid -f vieb "$@" >/dev/null 2>&1
+    exec ${pkgs.util-linux}/bin/setsid -f ${openInVieb} "$1" </dev/null >/dev/null 2>&1
   '';
 
   plainFeeds = [
@@ -127,6 +134,7 @@ in
       bind j everywhere down
       bind l everywhere open
       bind h everywhere quit
+      bind ^O feedlist,articlelist,article,urlview,searchresultslist open-in-browser
       bind space everywhere toggle-show-read-feeds
 
       # Show unread counts
