@@ -95,6 +95,13 @@ Before preparing a weekly release:
 
 ## Release gate and versioning
 
+In an **automatic release**, the agent handles the upstream review, focused
+compatibility fixes, release notes, checks, builds, and local signing. Use a
+clean candidate checkout and keep building the current configuration while
+optional changes await approval. If signing needs the user, prepare and retain
+the build outputs first. The user installs the signed release and reboots
+manually.
+
 Use signed annotated tags `v<ISO-week-year>-W<two-digit-week>.<counter>`, such as
 `v2026-W47.1`. Further releases in that week increment the counter. This applies
 to urgent midweek fixes too. Keep dates and detailed changes in the annotation.
