@@ -7,7 +7,7 @@ let
     modules = [ ../nixos.nix ];
   };
   inherit (laptop) pkgs;
-  inherit (laptop._module.args) localPackages pkgs-unstable;
+  inherit (laptop._module.args) localPackages pkgs-master pkgs-unstable;
   tooling = import ./tooling.nix {
     inherit inputs pkgs system;
     nix = laptop.config.nix.package;
@@ -29,7 +29,7 @@ in
   homeConfigurations.portable = portable;
 
   packages.${system} = {
-    inherit (pkgs-unstable) codex;
+    inherit (pkgs-master) codex;
     inherit (localPackages)
       comfyui
       dbeaver

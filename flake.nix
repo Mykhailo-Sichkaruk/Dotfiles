@@ -5,6 +5,7 @@
     comfyui-nix.url = "github:utensils/comfyui-nix";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nixpkgs-master.url = "github:nixos/nixpkgs/master";
     nur.url = "github:nix-community/NUR";
     nixvim = {
       url = "github:nix-community/nixvim/nixos-26.11";

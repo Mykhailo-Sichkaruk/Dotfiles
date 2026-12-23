@@ -3,6 +3,7 @@
   inputs,
   lib,
   pkgs,
+  pkgs-master,
   pkgs-unstable,
   localPackages,
   ...
@@ -31,7 +32,7 @@
   home-manager = {
     useGlobalPkgs = true;
     backupFileExtension = "backup";
-    extraSpecialArgs = { inherit localPackages pkgs-unstable; };
+    extraSpecialArgs = { inherit localPackages pkgs-master pkgs-unstable; };
     users.ms = import ../../home-manager.nix;
   };
 

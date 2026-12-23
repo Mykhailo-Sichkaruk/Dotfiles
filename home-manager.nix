@@ -2,6 +2,7 @@
   config,
   osConfig,
   pkgs,
+  pkgs-master,
   pkgs-unstable,
   localPackages,
   ...
@@ -94,11 +95,11 @@
   programs = {
     claude-code = {
       enable = true;
-      package = pkgs-unstable.claude-code;
+      package = pkgs-master.claude-code;
     };
     codex = {
       enable = true;
-      package = pkgs-unstable.codex;
+      package = pkgs-master.codex;
       settings = {
         features.daemon_auto_start = true;
         model_reasoning_effort = "high";
