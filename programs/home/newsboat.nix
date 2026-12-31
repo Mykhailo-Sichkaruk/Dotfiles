@@ -107,6 +107,7 @@ let
     "https://use-the-index-luke.com/blog/feed"
     "https://antirez.com/rss"
     "https://nodevibe.substack.com/feed"
+    "https://www.danshapiro.com/blog/feed/"
   ];
 in
 {
